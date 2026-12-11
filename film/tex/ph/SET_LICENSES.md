@@ -1,0 +1,16 @@
+- granite_tile_02 (2k): https://polyhaven.com/a/granite_tile_02 CC0 1.0 (Poly Haven)
+- clay_plaster (2k): https://polyhaven.com/a/clay_plaster CC0 1.0 (Poly Haven)
+- dark_wood (2k): https://polyhaven.com/a/dark_wood CC0 1.0 (Poly Haven)
+- hinoki_planks (2k): https://polyhaven.com/a/hinoki_planks CC0 1.0 (Poly Haven)
+- fine_grained_wood (2k): https://polyhaven.com/a/fine_grained_wood CC0 1.0 (Poly Haven)
+- concrete_block_wall (1k): https://polyhaven.com/a/concrete_block_wall CC0 1.0 (Poly Haven)
+- concrete_floor_02 (1k): https://polyhaven.com/a/concrete_floor_02 CC0 1.0 (Poly Haven)
+- terrazzo_tiles (2k): https://polyhaven.com/a/terrazzo_tiles CC0 1.0 (Poly Haven)
+- caban, terry_cloth, scuba_suede, jersey_melange: Poly Haven, CC0 (polyhaven.com), 2k jpg, downloaded 2026-12-11
+- ribbed_corduroy (2k): https://polyhaven.com/a/ribbed_corduroy CC0 1.0 (Poly Haven), downloaded 2026-12-11 (the father's slipper band)
+- white_plaster_02 (2k): https://polyhaven.com/a/white_plaster_02 CC0 1.0 (Poly Haven), genkan walls and porch mortar
+- laminate_floor_02 (2k): https://polyhaven.com/a/laminate_floor_02 CC0 1.0 (Poly Haven), genkan floor boards
+- kitchen_wood (2k): https://polyhaven.com/a/kitchen_wood CC0 1.0 (Poly Haven), kamachi step, trim, soffit, ceiling light frame
+- wall_clock (model, 2k blend): https://polyhaven.com/a/wall_clock CC0 1.0 (Poly Haven), the genkan clock
+- ceramic_vase_03 (model, 1k blend): https://polyhaven.com/a/ceramic_vase_03 CC0 1.0 (Poly Haven), the umbrella stand
+- football (1k model): https://polyhaven.com/a/football CC0 1.0 (Poly Haven)

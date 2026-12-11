@@ -1,0 +1,302 @@
+[
+ {
+  "id": "01",
+  "scene": "film.py",
+  "extra": "--shot 01",
+  "n": 120,
+  "start": 1
+ },
+ {
+  "id": "02",
+  "scene": "film.py",
+  "extra": "--shot 02",
+  "n": 96,
+  "start": 121
+ },
+ {
+  "id": "03",
+  "scene": "film.py",
+  "extra": "--shot 03",
+  "n": 144,
+  "start": 217
+ },
+ {
+  "id": "04",
+  "scene": "film.py",
+  "extra": "--shot 04",
+  "n": 120,
+  "start": 361
+ },
+ {
+  "id": "05",
+  "scene": "film.py",
+  "extra": "--shot 05",
+  "n": 144,
+  "start": 481
+ },
+ {
+  "id": "06",
+  "scene": "film.py",
+  "extra": "--shot 06",
+  "n": 120,
+  "start": 625
+ },
+ {
+  "id": "07",
+  "scene": "s07_door.py",
+  "extra": "--view A --yaw 2.5 --lensA 44 --fill 3 --aimA -0.10 --cabglow 4",
+  "n": 144,
+  "start": 745
+ },
+ {
+  "id": "08",
+  "scene": "film.py",
+  "extra": "--shot 08",
+  "n": 96,
+  "start": 889
+ },
+ {
+  "id": "09",
+  "scene": "film.py",
+  "extra": "--shot 09",
+  "n": 96,
+  "start": 985
+ },
+ {
+  "id": "10a",
+  "scene": "film.py",
+  "extra": "--shot 10a",
+  "n": 60,
+  "src": 25,
+  "start": 1081
+ },
+ {
+  "id": "10b",
+  "scene": "film.py",
+  "extra": "--shot 10b",
+  "n": 60,
+  "src": 25,
+  "start": 1141
+ },
+ {
+  "id": "10c",
+  "scene": "film.py",
+  "extra": "--shot 10c",
+  "n": 60,
+  "src": 25,
+  "start": 1201
+ },
+ {
+  "id": "11",
+  "scene": "film.py",
+  "extra": "--shot 11",
+  "n": 144,
+  "start": 1261
+ },
+ {
+  "id": "12n",
+  "scene": "film.py",
+  "extra": "--shot 12n",
+  "n": 96,
+  "start": 1405
+ },
+ {
+  "id": "12m",
+  "scene": "film.py",
+  "extra": "--shot 12m",
+  "n": 144,
+  "src": 25,
+  "start": 1501
+ },
+ {
+  "id": "13",
+  "scene": "film.py",
+  "extra": "--shot 13",
+  "n": 144,
+  "start": 1645
+ },
+ {
+  "id": "14",
+  "scene": "film.py",
+  "extra": "--shot 14",
+  "n": 144,
+  "start": 1789
+ },
+ {
+  "id": "15a",
+  "scene": "film.py",
+  "extra": "--shot 15a",
+  "n": 132,
+  "start": 1933
+ },
+ {
+  "id": "15b",
+  "scene": "film.py",
+  "extra": "--shot 15b",
+  "n": 132,
+  "start": 2065
+ },
+ {
+  "id": "15c",
+  "scene": "film.py",
+  "extra": "--shot 15c",
+  "n": 132,
+  "start": 2197
+ },
+ {
+  "id": "15d",
+  "scene": "film.py",
+  "extra": "--shot 15d",
+  "n": 96,
+  "start": 2329
+ },
+ {
+  "id": "15f",
+  "scene": "film.py",
+  "extra": "--shot 15f",
+  "n": 132,
+  "start": 2425
+ },
+ {
+  "id": "15h",
+  "scene": "film.py",
+  "extra": "--shot 15h",
+  "n": 132,
+  "start": 2557
+ },
+ {
+  "id": "16",
+  "scene": "film.py",
+  "extra": "--shot 16",
+  "n": 240,
+  "start": 2689
+ },
+ {
+  "id": "17",
+  "scene": "film.py",
+  "extra": "--shot 17",
+  "n": 240,
+  "start": 2929
+ },
+ {
+  "id": "18",
+  "scene": "film.py",
+  "extra": "--shot 18",
+  "n": 168,
+  "start": 3169
+ },
+ {
+  "id": "19",
+  "scene": "s19_beam.py",
+  "extra": "--part 19 --slyaw 0.90 --beam 0.12 --ground 1 --flakes 1 --moon 50 --faceup 1 --aim 0.0 --torch=-0.35,1.00,0.80 --lens 40 --overhead=0.50,50 --ohlat=0.05",
+  "n": 132,
+  "src": 61,
+  "start": 3337
+ },
+ {
+  "id": "20",
+  "scene": "s19_beam.py",
+  "extra": "--part 20 --slyaw 0.90 --beam 0.12 --ground 1 --flakes 1 --moon 50 --faceup 1 --aim 0.0 --torch=-0.35,1.00,0.80 --lens 40 --rdamp 0.6 --rise=0.40,14,35 --ohlat=0.05",
+  "n": 144,
+  "start": 3469
+ },
+ {
+  "id": "21",
+  "scene": "s19_beam.py",
+  "extra": "--part 21 --slyaw 0.90 --beam 0.12 --ground 1 --flakes 1 --moon 50 --faceup 1 --aim 0.0 --torch=-0.35,1.00,0.80 --lens 40 --rdamp 0.6 --rise=0.40,14,35 --ohlat=0.05",
+  "n": 144,
+  "start": 3613
+ },
+ {
+  "id": "22",
+  "scene": "film.py",
+  "extra": "--shot 22",
+  "n": 192,
+  "start": 3757
+ },
+ {
+  "id": "23a",
+  "scene": "film.py",
+  "extra": "--shot 23a",
+  "n": 120,
+  "start": 3949
+ },
+ {
+  "id": "23b",
+  "scene": "film.py",
+  "extra": "--shot 23b",
+  "n": 120,
+  "start": 4069
+ },
+ {
+  "id": "23c",
+  "scene": "film.py",
+  "extra": "--shot 23c",
+  "n": 120,
+  "start": 4189
+ },
+ {
+  "id": "24c",
+  "scene": "film.py",
+  "extra": "--shot 06",
+  "n": 72,
+  "src": 49,
+  "start": 4309
+ },
+ {
+  "id": "24",
+  "scene": "s07_door.py",
+  "extra": "--view A --act 3",
+  "n": 144,
+  "start": 4381
+ },
+ {
+  "id": "25",
+  "scene": "film.py",
+  "extra": "--shot 25",
+  "n": 96,
+  "start": 4525
+ },
+ {
+  "id": "26",
+  "scene": "film.py",
+  "extra": "--shot 26",
+  "n": 96,
+  "start": 4621
+ },
+ {
+  "id": "27",
+  "scene": "s27_base.py",
+  "extra": "--exposure 0.40 --key 14 --fstop 4 --shoerim 0.2 --floorkey 1 --spin 200 --phshoe 0.5 --arc 30",
+  "n": 192,
+  "start": 4717
+ },
+ {
+  "id": "28",
+  "scene": "film.py",
+  "extra": "--shot 28",
+  "n": 192,
+  "start": 4909
+ },
+ {
+  "id": "29a",
+  "scene": "film.py",
+  "extra": "--shot 29a",
+  "n": 120,
+  "start": 5101
+ },
+ {
+  "id": "29b",
+  "scene": "film.py",
+  "extra": "--shot 29b",
+  "n": 120,
+  "start": 5221
+ },
+ {
+  "id": "30",
+  "scene": "film.py",
+  "extra": "--shot 30",
+  "n": 360,
+  "start": 5341
+ }
+]
