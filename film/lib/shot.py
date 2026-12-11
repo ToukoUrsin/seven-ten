@@ -408,9 +408,23 @@ def keyval(dar, node_name, keys):
 
 def schoolbag(name="bag", color=(0.035, 0.035, 0.04), size=(0.26, 0.18, 0.30)):
     """a randoseru-like hard school bag (box with rounded edges, flap, two buckles)."""
-    m = Wd.simple(name + "_leather", color, rough=0.35, coat=0.35)
-    o = k3d.solid_box(name, (-size[0] / 2, -size[1] / 2, 0.0), (size[0] / 2, size[1] / 2, size[2]), material=m, bevel=0.03)
+    m = Wd.simple(name + "_leather", color, rough=0.30, coat=0.6)
+    w, d, h = size
+    o = k3d.solid_box(name, (-w / 2, -d / 2, 0.0), (w / 2, d / 2, h), material=m, bevel=0.03)
     o.rotation_mode = "QUATERNION"
+    # the flap: a slightly bigger rounded lid over the top and down most of the front (-y), a steel clasp at its end,
+    # two shoulder straps on the back: the randoseru silhouette
+    fm = Wd.simple(name + "_flap", tuple(c * 1.4 for c in color), rough=0.25, coat=0.8)
+    flap = k3d.solid_box(name + "_flap", (-w / 2 - 0.006, -d / 2 - 0.008, h - 0.012), (w / 2 + 0.006, d / 2 + 0.006, h + 0.008), material=fm, bevel=0.012)
+    flap.parent = o
+    front = k3d.solid_box(name + "_lid", (-w / 2 - 0.006, -d / 2 - 0.012, h * 0.28), (w / 2 + 0.006, -d / 2 - 0.002, h + 0.004), material=fm, bevel=0.014)
+    front.parent = o
+    steel = Wd.simple(name + "_clasp", (0.75, 0.74, 0.70), rough=0.2, metal=1.0)
+    cl = k3d.solid_box(name + "_clasp", (-0.018, -d / 2 - 0.018, h * 0.30), (0.018, -d / 2 - 0.010, h * 0.36), material=steel, bevel=0.003)
+    cl.parent = o
+    for sx in (-1, 1):
+        st = k3d.solid_box(name + "_strap%d" % sx, (sx * w * 0.28 - 0.014, d / 2, h * 0.15), (sx * w * 0.28 + 0.014, d / 2 + 0.035, h * 0.92), material=m, bevel=0.010)
+        st.parent = o
     return o
 
 

@@ -7,7 +7,7 @@ up again, and the clock on the wall reads 7:10.
 Built by AI agents (Claude) run by Touko Ursin.
 
 Every shot is a Python script for Blender 5.2 that builds the same entryway, its light, the shoes, the doll and the
-camera, and renders it path-traced in Cycles on CPU. The edit (42 shots), the title, the credits and the sound
+camera, and renders it path-traced in Cycles on CPU. The edit, the title, the credits and the sound
 are code too. There are no generated images or video in the film.
 
 ## What is where
@@ -23,6 +23,7 @@ are code too. There are no generated images or video in the film.
 | `film/shots/cut.json`, `cut.py` | the edit: shot order, lengths and trims; renders any frame range of the whole film |
 | `film/tools/music.py`, `sound.py`, `audiolib.py` | the score and every sound effect, synthesised in numpy; no recorded samples |
 | `film/tools/titles.py` | title card and credits |
+| `film/tools/gen_sil.py` | the mother and the boy, as the shadow cut-outs the lamp throws onto the paper door (shot 12p) |
 
 ## Render a shot
 

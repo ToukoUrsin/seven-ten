@@ -1150,7 +1150,7 @@ def mannequin(name="person", height=1.75):
         o = bpy.context.active_object; parts.append(o); return o
     torso = cap(0.17, 0.95, 1.48); torso.scale = (1.0, 0.62, 1.0)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.11 * s, location=(0, 0, 1.62 * s)); parts.append(bpy.context.active_object)
-    legL = cap(0.07, 0.05, 0.95, x=0.0, y=-0.09); legR = cap(0.07, 0.05, 0.95, x=0.0, y=0.09)
+    legL = cap(0.07, 0.15, 0.95, x=0.0, y=-0.09); legR = cap(0.07, 0.15, 0.95, x=0.0, y=0.09)   # above the shoe tops: a leg inside a shoe shades its upper black
     armL = cap(0.045, 0.85, 1.42, y=-0.22); armR = cap(0.045, 0.85, 1.42, y=0.22)
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, 0.25 * s, 0.68 * s))
     bag = bpy.context.active_object; bag.scale = (0.40 * s, 0.10 * s, 0.30 * s); parts.append(bag)
@@ -1159,6 +1159,71 @@ def mannequin(name="person", height=1.75):
         o.parent = root
         o.visible_camera = False; o.visible_glossy = False; o.visible_diffuse = True; o.visible_transmission = True
     return root, {"legL": legL, "legR": legR, "armL": armL, "armR": armR}
+
+
+def back_room_glow(P):
+    """open the back wall behind the paper door into a small dark room and make the washi translucent, so a lamp in
+    that room shows whatever stands between it and the paper as a silhouette."""
+    bx0, bx1, bz1 = -0.55, 0.25, STEP_Z + 1.80
+    wb = bpy.data.objects.get("wall_back")
+    if wb: bpy.data.objects.remove(wb, do_unlink=True)
+    wall = bpy.data.materials.get("wall") or simple("room_wall", (0.5, 0.45, 0.4), rough=0.9)
+    dark = simple("room_dark", (0.20, 0.17, 0.14), rough=0.9)
+    box("wall_back_L", (-1.0, 3.2, 0.0), (bx0 - 0.03, 3.3, 2.45), wall)
+    box("wall_back_R", (bx1 + 0.03, 3.2, 0.0), (1.0, 3.3, 2.45), wall)
+    box("wall_back_T", (bx0 - 0.03, 3.2, bz1 + 0.04), (bx1 + 0.03, 3.3, 2.45), wall)
+    box("room_floor", (-1.0, 3.2, STEP_Z - 0.03), (1.0, 4.8, STEP_Z - 0.0005), dark)
+    box("room_back", (-1.0, 4.8, 0.0), (1.0, 4.9, 2.45), dark)
+    box("room_L", (-1.1, 3.2, 0.0), (-1.0, 4.9, 2.45), dark); box("room_R", (1.0, 3.2, 0.0), (1.1, 4.9, 2.45), dark)
+    box("room_ceil", (-1.1, 3.2, 2.40), (1.1, 4.9, 2.50), dark)
+    fr = bpy.data.objects.get("bdoor_frame")              # a solid board behind the paper: keep only its edges
+    if fr:
+        fm_ = fr.active_material; bpy.data.objects.remove(fr, do_unlink=True)
+        for nm, lo, hi in (("bdoor_frame_L", (bx0 - 0.03, 3.19, STEP_Z), (bx0, 3.2, bz1 + 0.04)), ("bdoor_frame_R", (bx1, 3.19, STEP_Z), (bx1 + 0.03, 3.2, bz1 + 0.04)),
+                           ("bdoor_frame_T", (bx0 - 0.03, 3.19, bz1), (bx1 + 0.03, 3.2, bz1 + 0.04))):
+            box(nm, lo, hi, fm_)
+    pa = bpy.data.objects.get("bdoor_paper")
+    if pa:
+        m, nt = mat("washi_lit"); out = node(nt, "ShaderNodeOutputMaterial")
+        df = node(nt, "ShaderNodeBsdfDiffuse"); df.inputs["Color"].default_value = (0.86, 0.82, 0.74, 1)
+        tr = node(nt, "ShaderNodeBsdfTranslucent"); tr.inputs["Color"].default_value = (0.95, 0.88, 0.76, 1)
+        mx = node(nt, "ShaderNodeMixShader"); mx.inputs[0].default_value = 0.55
+        link(nt, df.outputs[0], mx.inputs[1]); link(nt, tr.outputs[0], mx.inputs[2]); link(nt, mx.outputs[0], out.inputs[0])
+        pa.data.materials.clear(); pa.data.materials.append(m)
+
+
+FIG_DEBUG = [False]
+
+
+def figure_sil(name, scale=1.0, loc=(0, 0, 0), flip=False):
+    """an invisible kneeling (seiza) person in profile, facing local +x (-x when flipped): two cut-out cards in the x-z
+    plane, the lower body and the upper body, drawn by tools/gen_sil.py. Only the shadow they throw is ever seen.
+    Returns (root, upper): upper pivots at the hip; key upper.rotation_euler y to lean forward (positive) or back."""
+    meta = json.loads((TEX / "sil.json").read_text())[name]
+    root = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(root)
+    root.location = loc; root.scale = (-scale if flip else scale, scale, scale)
+    hx, hz = meta["hip"]
+    upper = bpy.data.objects.new(name + "_upper", None); bpy.context.scene.collection.objects.link(upper)
+    upper.parent = root; upper.location = (hx, 0.0, hz)
+    for part, parent, off in (("lo", root, (0.0, 0.0)), ("up", upper, (hx, hz))):
+        b = meta[part]
+        x0, x1, z0, z1 = b["x0"] - off[0], b["x1"] - off[0], b["z0"] - off[1], b["z1"] - off[1]
+        me = bpy.data.meshes.new("sil_%s_%s" % (name, part))
+        me.from_pydata([(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], [], [(0, 1, 2, 3)])
+        uv = me.uv_layers.new()
+        for li, (u, v) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[li].uv = (u, v)
+        o = bpy.data.objects.new(me.name, me); bpy.context.scene.collection.objects.link(o); o.parent = parent
+        m = bpy.data.materials.new(me.name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial"); mix = nt.nodes.new("ShaderNodeMixShader")
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent"); df = nt.nodes.new("ShaderNodeBsdfDiffuse")
+        df.inputs["Color"].default_value = (0.02, 0.02, 0.02, 1.0)
+        tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(str(TEX / ("sil_%s_%s.png" % (name, part))))
+        tx.image.colorspace_settings.name = "Non-Color"; tx.extension = "CLIP"
+        nt.links.new(tx.outputs["Color"], mix.inputs["Fac"]); nt.links.new(tr.outputs[0], mix.inputs[1])
+        nt.links.new(df.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], out.inputs["Surface"])
+        o.data.materials.append(m)
+        o.visible_camera = FIG_DEBUG[0]; o.visible_glossy = False
+    return root, upper
 
 
 def walk_keys(root, limbs, path, start, speed=1.1, step=0.65, fps=24, stop_at=None):

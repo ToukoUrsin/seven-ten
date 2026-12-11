@@ -22,6 +22,7 @@ def extra(p):
     p.add_argument("--bake", action="store_true")
     p.add_argument("--exposure", type=float, default=0.0)
     p.add_argument("--probe", action="store_true")
+    p.add_argument("--figdbg", action="store_true")      # look-dev: show the invisible figures to the camera
     p.add_argument("--dadfab", type=str, default="")
     p.add_argument("--noon", type=float, default=0.0)    # look-dev: multiplies the noon sun and sky (0 = the NOON table)
     p.add_argument("--qk", type=float, default=2.4)      # shot 17: quake kick (rad/s) on the doll
@@ -35,6 +36,7 @@ def extra(p):
     p.add_argument("--ccam", type=str, default="0.86,1.38,0.25")      # shot 14c camera, x,y,height above the step
     p.add_argument("--ctg", type=str, default="0.64,1.64,0.015")      # shot 14c target
 a = k3d.args(extra)
+Wd.FIG_DEBUG[0] = a.figdbg
 if a.dadfab: S.DAD_FABRIC = a.dadfab
 if a.dadbed: S.DAD_BED = None if a.dadbed == "same" else a.dadbed
 if a.navy: S.NAVY = tuple(float(v) for v in a.navy.split(","))
@@ -232,7 +234,9 @@ def s11(N):
     S.clock(P, N, 7, 10, 0)
     S.slippers(dad="step"); S.kid_shoes(17.0, loc=(-0.20, 0.70))
     dar = S.daruma("new"); S.at_rest(dar, yaw=-0.4)
-    S.camera(N, (0.50, 1.32, 1.065), (0.58, -0.20, 0.93), p1=(0.52, 1.18, 1.05), lens=30, fstop=2.8, focus=S.face(dar))
+    # from the door's side: its face, one eye painted, watching the door that does not open; a slow push
+    S.camera(N, (0.38, 0.40, 1.01), FACE + Vector((0.03, 0.0, 0.0)), p1=(0.45, 0.50, 1.00), lens=40, fstop=2.8,
+             focus=S.face(dar))
 
 
 @shot("12", 120)
@@ -282,24 +286,41 @@ def s12m(N):
         o = bpy.context.active_object; o.rotation_euler = (0, math.radians(90), a_); o.data.materials.append(silk)
     # kiyome-jio: salt thrown over the shoulders at the door, grains on the dark tile, densest where it was thrown
     V, F = [], []
-    for k in range(700):
-        if k < 450: x, y = g.normal(0.05, 0.10), g.normal(0.24, 0.06)
-        else: x, y = g.uniform(-0.35, 0.45), g.uniform(0.08, 0.45)
-        s = g.uniform(0.0008, 0.0018); R = Matrix.Rotation(g.uniform(0, 6.28), 3, Vector(g.normal(size=3)).normalized())
+    for k in range(1600):
+        if k < 1200: x, y = g.normal(0.05, 0.07), g.normal(0.24, 0.045)
+        else: x, y = g.uniform(-0.30, 0.40), g.uniform(0.08, 0.42)
+        s = g.uniform(0.0005, 0.0011); R = Matrix.Rotation(g.uniform(0, 6.28), 3, Vector(g.normal(size=3)).normalized())
         b = len(V)
         for c in ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1), (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)):
             V.append(tuple(Vector((x, y, s * 0.9)) + R @ (Vector(c) * s)))
         F += [(b, b + 3, b + 2, b + 1), (b + 4, b + 5, b + 6, b + 7), (b, b + 1, b + 5, b + 4), (b + 1, b + 2, b + 6, b + 5),
               (b + 2, b + 3, b + 7, b + 6), (b + 3, b, b + 4, b + 7)]
-    salt = Wd.simple("salt", (0.92, 0.92, 0.90), rough=0.25, coat=0.3)
+    salt = Wd.simple("salt", (0.98, 0.98, 0.97), rough=0.35, coat=0.6)
     k3d.mesh_object("salt", np.array(V), F, smooth_angle=0.2, material=salt)
     pk = k3d.solid_box("salt_packet", (-0.022, -0.032, 0.0), (0.022, 0.032, 0.0015), material=Wd.simple("packet_paper", (0.90, 0.88, 0.84), rough=0.8), bevel=0.0006)
     pk.location = (0.16, 0.30, 0.0); pk.rotation_euler = (0.0, 0.0, 0.5)
     # the hall's last warm light rakes the tile from the house side
     k3d.light("hall_rake", (0.70, 1.90, S.STEP_Z + 0.60), (0.05, 0.40, 0.0), 22.0, kind="AREA", size=(0.40, 0.30), color=(1.0, 0.72, 0.45))
+    # the living room beyond the paper door at the back of the hall: a lamp on the floor behind the mother and the boy,
+    # kneeling in profile, throws their silhouettes onto the washi (kage-e). Only the paper shows them. She breathes; the
+    # boy leans until his head rests against her back.
+    Wd.back_room_glow(P)
+    sk = 0.62                                 # the paper is a door, not a screen: the pair at 0.62 fits it with room
+    mom, mc = Wd.figure_sil("mother", sk, loc=(-0.24, 3.32, S.STEP_Z + 0.16))   # on the tatami, raised above the hall floor
+    boy, bc = Wd.figure_sil("boy", sk, loc=(-0.24 + 0.36 * sk, 3.32, S.STEP_Z + 0.16), flip=True)
+    for f in range(1, N + 1, 4):              # she breathes; from frame 70 she bends over him
+        u = min(1.0, max(0.0, (f - 70) / 50.0)); u = u * u * (3 - 2 * u)
+        mc.rotation_euler = (0.0, 0.02 * math.sin(f / 24 * 2 * math.pi / 4.0) + 0.24 * u, 0.0); mc.keyframe_insert("rotation_euler", frame=f)
+    for f, ry in ((1, 0.0), (50, 0.0), (110, 0.34), (N, 0.36)):    # he leans in until his head is against her
+        bc.rotation_euler = (0.0, ry, 0.0); bc.keyframe_insert("rotation_euler", frame=f)
+    k3d.light("room_lamp", (-0.15, 4.75, S.STEP_Z + 0.55), (-0.15, 3.0, S.STEP_Z + 0.55), 900.0, kind="POINT", radius=0.03,
+              color=(1.0, 0.72, 0.45))
     S.haze(0.003)
     if a.shot == "12n":            # the beads beside the daruma on the getabako, both sharp
         S.camera(N, (0.30, 0.40, 1.10), (0.58, 0.76, 0.99), p1=(0.33, 0.42, 1.09), lens=40, fstop=8.0, focus=0.44)
+    elif a.shot == "12p":          # from the tile, past the father's slippers on the step, to the lit paper door: the two of them
+        S.camera(N, (0.10, 0.60, 0.36), (-0.15, 3.18, 0.52), p1=(0.09, 0.68, 0.36), tg1=(-0.15, 3.18, 0.51), lens=35, fstop=5.6,
+                 focus=2.55)
     else:                          # on the tile: the mourning shoes, the salt, the slippers waiting on the step behind
         S.camera(N, (-0.36, 0.02, 0.30), (0.06, 0.48, 0.03), p1=(-0.27, 0.08, 0.26), tg1=(0.08, 0.50, 0.03), lens=40, fstop=5.6,
                  focus=0.62)
@@ -307,6 +328,12 @@ def s12m(N):
 
 @shot("12n", 96)
 def s12n(N):
+    s12m(N)
+
+
+@shot("12p", 168)
+def s12p(N):
+    """The same night: the mother and the boy kneel in the next room; the lamp behind them puts them on the paper door."""
     s12m(N)
 
 
@@ -372,6 +399,7 @@ def s14c(N):
 def fall_scene(N, name, era, kid_size, push, cam, age="years", bake=False, door=0.0, extra_fn=None, shake=None, slip_dust=0.3):
     """a fall: the daruma knocked off (Bullet, baked), it lands, rolls and rights itself."""
     P, L = S.setup(a, N, era, door_open=door, sky=0.05)
+    bpy.context.scene.render.motion_blur_shutter = 0.2
     S.slippers(dad="kept", dust=slip_dust)
     S.kid_shoes(kid_size, loc=(-0.25, 0.66), kicked=True, mud=0.2)
     dar = S.daruma(age); S.at_rest(dar, yaw=0.15)
@@ -441,12 +469,14 @@ def s15c(N):
         b.rotation_mode = "XYZ"
         for f in (1, 30, 70): b.rotation_euler = (-f * 0.12, 0, 0); b.keyframe_insert("rotation_euler", frame=f)
     P, L = S.setup(a, N, "noon", door_open=1.0, sky=0.05)
+    bpy.context.scene.render.motion_blur_shutter = 0.25
     S.slippers(dad="kept", dust=0.4)
     S.kid_shoes(21.0, loc=(-0.25, 0.66), kicked=True, mud=0.3)
     dar = S.daruma("years")
     S.rock(dar, N, kicks=[(33 / 24, 10.0)], phi0=0.2)
     ballin(P, L, None)
-    S.camera(N, (-0.75, 0.75, 1.00), (0.45, 0.65, 0.55), p1=(-0.72, 0.72, 0.98), lens=24, fstop=4.0, focus=1.2)
+    # from the step, looking out: the ball comes in from the bright doorway, thumps the getabako, the daruma rocks above it
+    S.camera(N, (-0.32, 1.66, 1.02), (0.36, 0.20, 0.62), p1=(-0.30, 1.62, 1.01), lens=22, fstop=5.6, focus=1.30)
 
 
 @shot("15d", 96)
@@ -588,7 +618,7 @@ def years_after(N, stage):
     L["porch"].data.energy = 0.0; L["house"].data.energy = 34.0
     S.slippers(dad="kept", dust=0.6)
     S.kid_shoes(27.5, loc=(0.05, 0.55), yaw=-math.pi / 2, wear=0.55, mud=0.2, name="son")
-    if stage >= 2: Pr.pumps_pair("wife", 23.5, (-0.30, 0.58, 0.0), -math.pi / 2)
+    if stage >= 2: Pr.pumps_pair("wife", 23.5, (-0.30, 0.58, 0.0), -math.pi / 2, color=(0.30, 0.16, 0.08))
     if stage >= 3: S.kid_shoes(14.0, loc=(-0.12, 0.42), wear=0.1, name="tiny")
     dar = S.daruma("old"); S.at_rest(dar, yaw=0.2)
     if True:                      # one low framing for all three stages: the shoes are the story here
@@ -650,7 +680,7 @@ def s29b(N):
     S.camera(N, (-0.42, 2.05, 1.15), (0.20, 0.70, 0.40), p1=(-0.38, 1.98, 1.13), lens=28, fstop=5.6, focus=1.9)
 
 
-@shot("30", 360)
+@shot("30", 264)
 def s30(N):
     """January morning: a new small one-eyed daruma beside the old one. Slow pull back to the whole genkan."""
     P, L = S.setup(a, N, "morning", sky=0.08)
@@ -683,12 +713,12 @@ EXPO = {"05": 1.2, "06": 1.6, "08": 2.8, "10a": 2.6, "10b": 2.8, "10c": 2.8, "25
         "15a": 4.0, "15b": 4.2, "15e": 2.5, "15f": 4.2, "15g": 1.2, "15h": 3.3, "17": 0.9, "18": 4.2, "23a": 3.2, "23b": 3.2,
         "23c": 2.5, "16": 1.5, "26": 1.3, "28": 0.8, "29a": 0.7, "29b": 1.5, "32": 0.8,
         # lift the morning macro and the dark stretches
-        "01": 1.6, "02": 0.8, "03": 2.6, "04": 1.3, "09": 0.6, "15d": 1.3, "22": 0.8, "30": 0.6, "12m": 1.0, "12n": 1.0}
+        "01": 1.6, "02": 0.8, "03": 2.6, "04": 1.3, "09": 0.6, "15d": 1.3, "22": 0.8, "30": 0.6, "12m": 1.0, "12n": 1.0, "12p": 0.6}
 a.exposure += EXPO.get(a.shot, 0.0)
 # draft 1 measured real motion (film-tells) in 28% of the film: near-static pushes read as a still. Every quiet shot now
 # also orbits its subject at a steady rate, so near and far move against each other (degrees over the shot, crane in m).
 ARC = {"04": (24,), "05": (-14, 0.10), "06": (40, 0.04), "08": (16,), "09": (-30,), "10a": (26,), "10b": (-16,), "10c": (16,),
-       "11": (-10, 0.04), "12": (22, 0.05), "13": (-40, 0.02), "14": (40, 0.06), "15a": (25,), "15b": (12, 0.15), "15c": (-24,),
+       "12": (22, 0.05), "13": (-40, 0.02), "14": (40, 0.06), "15a": (25,), "15b": (12, 0.15), "15c": (-24,),
        "15d": (30, 0.06), "15e": (-18,), "15f": (34, 0.05), "15g": (-35, 0.05), "15h": (40, 0.04), "16": (-12,), "17": (26, 0.08),
        "18": (25,), "22": (40, 0.04), "23a": (16,), "23b": (-16,), "23c": (16,), "25": (-16,), "28": (20,), "29a": (-16,),
        "29b": (32, 0.06), "32": (50, 0.06)}

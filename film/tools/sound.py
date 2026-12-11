@@ -171,7 +171,7 @@ def score(length, path, S=None):
                         {"at": ("10a", 0.0), "kind": "pulse", "level": -6},    # the ritual montage
                         {"at": ("12n", 0.0), "kind": "drone", "level": -11},   # the night of the funeral
                         {"at": ("15a", 0.0), "kind": "pulse", "level": -6},    # the years
-                        {"at": ("16", 0.0), "kind": "drone", "level": -10},    # late night
+                        {"at": ("15h", 0.0), "kind": "drone", "level": -10},   # the years thin out
                         {"at": ("17", 0.0), "kind": "out"},                    # the quake: no music
                         {"at": ("19", 5.5), "kind": "build", "level": -6},
                         {"at": ("20", 3.0), "kind": "drop", "level": -3},      # it stands up
@@ -216,6 +216,7 @@ def events(S):
     at("11", 0.0, bed("rain", 6.2, 4), -8); at("11", 0.3, chime(), -4)
     for k in range(5): at("12", 0.3 + k, tick(20 + k), -8)
     at("12n", 0.0, bed("wind", 4.2, 121), -16); at("12m", 1.0, bed("wind", 6.2, 12), -16)
+    at("12p", 0.0, bed("wind", 6.4, 122), -19)
     for k in range(5): at("24c", 0.05 + k, tick(240 + k), -6)
     at("24c", 3.0, chime(), -3)
     at("13", 0.5, steps(9, 0.22, 0.6, 13), -5)
