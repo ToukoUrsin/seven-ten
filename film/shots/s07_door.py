@@ -117,4 +117,6 @@ for f in range(1, N + 1):
     cam.location = pos; cam.rotation_mode = "QUATERNION"
     cam.rotation_quaternion = k3d.look_at_quat(pos, tg, roll=hand(t, 0.004, 4))
     cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_quaternion", frame=f)
+import shot as S
+S.era_grade("07" if a.act == 1 else "24")
 k3d.render(a)

@@ -28,7 +28,7 @@ def finish(im, blur=11):
     a = np.clip((a - 0.45) * 12.0, 0, 1)                      # the soft union: blur, then a steep threshold
     return Image.fromarray((a * 255).astype(np.uint8))
 
-def person(tag, k=1.0, hk=1.0, bow=0.35, bun=False, girl=False):
+def person(tag, k=1.0, hk=1.0, bow=0.35, bun=False, girl=False, arm_sep=False):
     """kneeling (seiza) in profile, facing +x. Lower part fixed; upper part pivots at the hip (0, 0.21 k)."""
     S = lambda x, z: (x * k, z * k)
     lo, dl, ol = canvas(-0.32 * k, 0.56 * k, -0.02 * k, 0.36 * k)
@@ -56,14 +56,27 @@ def person(tag, k=1.0, hk=1.0, bow=0.35, bun=False, girl=False):
         b = rot((hc[0] - 0.085 * hk_, hc[1] + 0.035 * hk_), neck, -bow); ell(du, ou, b[0], b[1], 0.05 * hk_, 0.045 * hk_)
     if girl: pass
     sh, el, ha = S(0.02, 0.625), S(0.045, 0.42), S(0.245, 0.30)
-    cap(du, ou, sh, el, 0.042 * k, 0.036 * k); cap(du, ou, el, ha, 0.034 * k, 0.028 * k)   # arm, hand on the lap
-    ell(du, ou, ha[0] + 0.02 * k, ha[1], 0.045 * k, 0.022 * k, -0.4)
+    arm = None
+    if arm_sep:                                 # the near arm on two cards of its own: upper arm at the shoulder, forearm at the elbow
+        ua, da, oa = canvas(-0.06 * k, 0.12 * k, 0.36 * k, 0.70 * k)
+        cap(da, oa, sh, el, 0.042 * k, 0.036 * k)
+        finish(ua, blur=7).save(OUT / ("sil_%s_uarm.png" % tag))
+        fa, df, of = canvas(-0.01 * k, 0.32 * k, 0.24 * k, 0.47 * k)
+        cap(df, of, el, ha, 0.034 * k, 0.028 * k); ell(df, of, ha[0] + 0.02 * k, ha[1], 0.045 * k, 0.022 * k, -0.4)
+        finish(fa, blur=7).save(OUT / ("sil_%s_farm.png" % tag))
+    else:
+        cap(du, ou, sh, el, 0.042 * k, 0.036 * k); cap(du, ou, el, ha, 0.034 * k, 0.028 * k)   # arm, hand on the lap
+        ell(du, ou, ha[0] + 0.02 * k, ha[1], 0.045 * k, 0.022 * k, -0.4)
     lo, up = finish(lo), finish(up)
     lo.save(OUT / ("sil_%s_lo.png" % tag)); up.save(OUT / ("sil_%s_up.png" % tag))
-    return {"lo": {"x0": -0.32 * k, "x1": 0.56 * k, "z0": -0.02 * k, "z1": 0.36 * k},
-            "up": {"x0": -0.30 * k, "x1": 0.45 * k, "z0": 0.06 * k, "z1": 1.12 * k}, "hip": hip}
+    m = {"lo": {"x0": -0.32 * k, "x1": 0.56 * k, "z0": -0.02 * k, "z1": 0.36 * k},
+         "up": {"x0": -0.30 * k, "x1": 0.45 * k, "z0": 0.06 * k, "z1": 1.12 * k}, "hip": hip}
+    if arm_sep:
+        m["uarm"] = {"x0": -0.06 * k, "x1": 0.12 * k, "z0": 0.36 * k, "z1": 0.70 * k}; m["sh"] = sh
+        m["farm"] = {"x0": -0.01 * k, "x1": 0.32 * k, "z0": 0.24 * k, "z1": 0.47 * k}; m["el"] = el
+    return m
 
-meta = {"mother": person("mother", 1.0, 1.0, bow=0.42, bun=True), "boy": person("boy", 0.66, 1.28, bow=0.15)}
+meta = {"mother": person("mother", 1.0, 1.0, bow=0.42, bun=True, arm_sep=True), "boy": person("boy", 0.66, 1.28, bow=0.15)}
 (OUT / "sil.json").write_text(json.dumps(meta, indent=1))
 if "--preview" in sys.argv:
     av = sys.argv[sys.argv.index("--preview") + 1:]; outp = av[0]; L = [float(v) for v in av[1:4]] + [0.0, 0.0, 0.0]; BX = L[2] or 0.40                   # the two on one sheet as the paper would show them: her at -0.22 facing +x, him at 0.07 facing -x

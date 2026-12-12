@@ -102,4 +102,6 @@ if a.solo:
     for o in bpy.data.objects:
         if o.type == "LIGHT" and o.name != a.solo: o.data.energy = 0.0
     bpy.context.scene.world.node_tree.nodes[0].inputs["Strength"].default_value = 0.0 if a.solo != "world" else 1.0
+import shot as S
+S.era_grade("27")
 k3d.render(a)

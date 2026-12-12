@@ -186,9 +186,9 @@ def daruma(name="daruma", eye1=1.0, eye2=0.0, fade=0.0, wear=0.0, chip=0.0, draw
         # wax crayon skips the valleys of the paper: the line is broken by the paper's tooth, denser where pressed
         ncr = node(nt, "ShaderNodeTexNoise", Scale=2200.0, Detail=3.0, Roughness=0.6); link(nt, tc.outputs["Object"], ncr.inputs["Vector"])
         ncm = node(nt, "ShaderNodeMapRange"); link(nt, ncr.outputs[0], ncm.inputs[0])
-        ncm.inputs[1].default_value, ncm.inputs[2].default_value = 0.36, 0.56; ncm.inputs[3].default_value, ncm.inputs[4].default_value = 0.15, 1.0
+        ncm.inputs[1].default_value, ncm.inputs[2].default_value = 0.36, 0.56; ncm.inputs[3].default_value, ncm.inputs[4].default_value = 0.50, 1.0      # pressed hard: it must read at a glance
         a_ = math_node(nt, "MULTIPLY", a_, ncm.outputs[0])
-        a_ = math_node(nt, "MULTIPLY", a_, math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MULTIPLY", vFade.outputs[0], 0.45)))
+        a_ = math_node(nt, "MULTIPLY", a_, math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MULTIPLY", vFade.outputs[0], 0.25)))
         c = mix_rgb(nt, a_, c, dt.outputs["Color"])
     # hand-made, handled: gofun shows paper fibre and a warm mottle; grime settles in the crevices; gold leaf is laid in
     # squares that crack, so the red shows through hairlines and the metal is uneven
@@ -1205,7 +1205,15 @@ def figure_sil(name, scale=1.0, loc=(0, 0, 0), flip=False):
     hx, hz = meta["hip"]
     upper = bpy.data.objects.new(name + "_upper", None); bpy.context.scene.collection.objects.link(upper)
     upper.parent = root; upper.location = (hx, 0.0, hz)
-    for part, parent, off in (("lo", root, (0.0, 0.0)), ("up", upper, (hx, hz))):
+    parts = [("lo", root, (0.0, 0.0)), ("up", upper, (hx, hz))]
+    if "uarm" in meta:                         # the near arm: upper arm at the shoulder, forearm at the elbow (negative y raises)
+        sx, sz = meta["sh"]; ex, ez = meta["el"]
+        ua = bpy.data.objects.new(name + "_uarm", None); bpy.context.scene.collection.objects.link(ua)
+        ua.parent = upper; ua.location = (sx - hx, -0.001, sz - hz)
+        fa = bpy.data.objects.new(name + "_farm", None); bpy.context.scene.collection.objects.link(fa)
+        fa.parent = ua; fa.location = (ex - sx, -0.001, ez - sz)
+        parts += [("uarm", ua, (sx, sz)), ("farm", fa, (ex, ez))]
+    for part, parent, off in parts:
         b = meta[part]
         x0, x1, z0, z1 = b["x0"] - off[0], b["x1"] - off[0], b["z0"] - off[1], b["z1"] - off[1]
         me = bpy.data.meshes.new("sil_%s_%s" % (name, part))

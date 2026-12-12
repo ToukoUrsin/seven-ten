@@ -171,7 +171,7 @@ def score(length, path, S=None):
                         {"at": ("10a", 0.0), "kind": "pulse", "level": -6},    # the ritual montage
                         {"at": ("12n", 0.0), "kind": "drone", "level": -11},   # the night of the funeral
                         {"at": ("15a", 0.0), "kind": "pulse", "level": -6},    # the years
-                        {"at": ("15h", 0.0), "kind": "drone", "level": -10},   # the years thin out
+                        {"at": ("15f", 2.0), "kind": "drone", "level": -10},   # the years thin out
                         {"at": ("17", 0.0), "kind": "out"},                    # the quake: no music
                         {"at": ("19", 5.5), "kind": "build", "level": -6},
                         {"at": ("20", 3.0), "kind": "drop", "level": -3},      # it stands up

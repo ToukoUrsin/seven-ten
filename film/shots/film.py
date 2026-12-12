@@ -35,6 +35,10 @@ def extra(p):
     p.add_argument("--navy", type=str, default="")
     p.add_argument("--ccam", type=str, default="0.86,1.38,0.25")      # shot 14c camera, x,y,height above the step
     p.add_argument("--ctg", type=str, default="0.64,1.64,0.015")      # shot 14c target
+    p.add_argument("--arma", type=str, default="-0.25,-0.45")   # shot 12p: the mother's shoulder,elbow raise (rad) with her hand on his head
+    p.add_argument("--ink", type=float, default=0.0)     # look-dev: Freestyle ink line width in px at 100% (0 = off)
+    p.add_argument("--inkc", type=str, default="0.05,0.035,0.03")
+    p.add_argument("--grade", type=str, default="")      # look-dev: temp,tint,sat,lift replaces the era grade ("0" = none)
 a = k3d.args(extra)
 Wd.FIG_DEBUG[0] = a.figdbg
 if a.dadfab: S.DAD_FABRIC = a.dadfab
@@ -241,11 +245,11 @@ def s11(N):
     S.clock(P, N, 7, 10, 0)
     S.slippers(dad="step"); S.kid_shoes(17.0, loc=(-0.20, 0.70))
     dar = S.daruma("new")
-    S.perform(dar, N, beats=[(1.0, 5.0, 11.0, 0.9), (2.5, 3.7, 5.0, 0.4)], turns=[(0.3, 0.9, 29.0)], yaw=-0.9)
+    S.perform(dar, N, beats=[(1.0, 5.0, 16.0, 0.9), (2.5, 3.7, 7.0, 0.4)], turns=[(0.3, 0.9, 29.0)], yaw=-0.9)
     # at the chime it turns from the clock to the door, leans toward it, strains a little further, and sinks back
-    # from the door's side: its face, one eye painted, watching the door that does not open; a slow push
-    S.camera(N, (0.38, 0.40, 1.01), FACE + Vector((0.03, 0.0, 0.0)), p1=(0.45, 0.50, 1.00), lens=40, fstop=2.8,
-             focus=S.face(dar))
+    # in profile (from the front the lean did not read): it turns to face the door off frame right, leans
+    # out over the empty space toward it, strains, and sinks back; a slow push
+    S.camera(N, (0.24, 0.74, 1.00), (0.64, 0.70, 0.99), p1=(0.28, 0.745, 1.00), lens=40, fstop=4.0, focus=S.face(dar))
 
 
 @shot("12", 120)
@@ -319,18 +323,26 @@ def s12m(N):
     sk = 0.62                                 # the paper is a door, not a screen: the pair at 0.62 fits it with room
     mom, mc = Wd.figure_sil("mother", sk, loc=(-0.24, 3.32, S.STEP_Z + 0.16))   # on the tatami, raised above the hall floor
     boy, bc = Wd.figure_sil("boy", sk, loc=(-0.24 + 0.36 * sk, 3.32, S.STEP_Z + 0.16), flip=True)
-    for f in range(1, N + 1, 4):              # she breathes; from frame 70 she bends over him
-        u = min(1.0, max(0.0, (f - 70) / 50.0)); u = u * u * (3 - 2 * u)
-        mc.rotation_euler = (0.0, 0.02 * math.sin(f / 24 * 2 * math.pi / 4.0) + 0.24 * u, 0.0); mc.keyframe_insert("rotation_euler", frame=f)
-    for f, ry in ((1, 0.0), (50, 0.0), (110, 0.34), (N, 0.36)):    # he leans in until his head is against her
-        bc.rotation_euler = (0.0, ry, 0.0); bc.keyframe_insert("rotation_euler", frame=f)
+    ua, fa = bpy.data.objects["mother_uarm"], bpy.data.objects["mother_farm"]; A1, A2 = (float(v) for v in a.arma.split(","))
+    sm = lambda f, f0, f1: (lambda u: u * u * (3 - 2 * u))(min(1.0, max(0.0, (f - f0) / (f1 - f0))))
+    for f in range(1, N + 1, 2):
+        t = f / 24.0
+        # she breathes; from frame 34 she bends toward him and her hand comes up to the back of his head, then strokes it
+        mc.rotation_euler = (0.0, 0.02 * math.sin(t * 2 * math.pi / 4.0) + 0.06 * sm(f, 50, 100), 0.0)
+        mc.keyframe_insert("rotation_euler", frame=f)
+        st = 0.10 * math.sin((t - 96 / 24.0) * 2 * math.pi * 0.6) * sm(f, 96, 108)      # the hand strokes his hair
+        u = sm(f, 46, 90); ua.rotation_euler = (0.0, A1 * u, 0.0); fa.rotation_euler = (0.0, A2 * u + st, 0.0)
+        ua.keyframe_insert("rotation_euler", frame=f); fa.keyframe_insert("rotation_euler", frame=f)
+        # he sits bowed, his shoulders shaking (sobs), until her hand is on him; then he leans in against her
+        sob = 0.035 * abs(math.sin(t * 2 * math.pi * 1.6)) * (1.0 - sm(f, 60, 90))
+        bc.rotation_euler = (0.0, 0.05 + sob + 0.10 * sm(f, 80, 120), 0.0); bc.keyframe_insert("rotation_euler", frame=f)
     k3d.light("room_lamp", (-0.15, 4.75, S.STEP_Z + 0.55), (-0.15, 3.0, S.STEP_Z + 0.55), 900.0, kind="POINT", radius=0.03,
               color=(1.0, 0.72, 0.45))
     S.haze(0.003)
     if a.shot == "12n":            # the beads beside the daruma on the getabako, both sharp
         S.camera(N, (0.30, 0.40, 1.10), (0.58, 0.76, 0.99), p1=(0.33, 0.42, 1.09), lens=40, fstop=8.0, focus=0.44)
     elif a.shot == "12p":          # from the tile, past the father's slippers on the step, to the lit paper door: the two of them
-        S.camera(N, (0.10, 0.60, 0.36), (-0.15, 3.18, 0.52), p1=(0.09, 0.68, 0.36), tg1=(-0.15, 3.18, 0.51), lens=35, fstop=5.6,
+        S.camera(N, (0.10, 0.60, 0.36), (-0.15, 3.18, 0.52), p1=(0.09, 0.72, 0.36), tg1=(-0.15, 3.18, 0.51), lens=52, fstop=5.6,
                  focus=2.55)
     else:                          # on the tile: the mourning shoes, the salt, the slippers waiting on the step behind
         S.camera(N, (-0.36, 0.02, 0.30), (0.06, 0.48, 0.03), p1=(-0.27, 0.08, 0.26), tg1=(0.08, 0.50, 0.03), lens=40, fstop=5.6,
@@ -345,7 +357,8 @@ def s12n(N):
 
 @shot("12p", 168)
 def s12p(N):
-    """The same night: the mother and the boy kneel in the next room; the lamp behind them puts them on the paper door."""
+    """The same night: the mother and the boy kneel in the next room; the lamp behind them puts them on the paper door.
+    He sobs, his shoulders shaking; she reaches out to him and he leans into her."""
     s12m(N)
 
 
@@ -634,7 +647,7 @@ def years_after(N, stage):
     if stage >= 3: S.kid_shoes(14.0, loc=(-0.12, 0.42), wear=0.1, name="tiny")
     dar = S.daruma("old"); S.at_rest(dar, yaw=0.2)
     if True:                      # one low framing for all three stages: the shoes are the story here
-        S.camera(N, (0.15, 0.05, 0.22), (-0.10, 0.62, 0.04), p1=(0.12, 0.10, 0.21), lens=35, fstop=4.0, focus=0.6)
+        S.camera(N, (0.45, 0.10, 0.30), (-0.12, 0.55, 0.03), p1=(0.43, 0.13, 0.29), lens=35, fstop=5.6, focus=0.62)
     else:
         S.camera(N, (0.10, 0.05, 0.25), (-0.10, 0.50, 0.04), keys=[(1, (0.10, 0.05, 0.25), (-0.12, 0.48, 0.03)), (40, (0.10, 0.05, 0.25), (-0.12, 0.48, 0.03)),
                  (N, (0.25, 0.20, 0.95), (0.66, 0.80, 1.00))], lens=35, fstop=4.0, focus=S.face(dar))
@@ -729,11 +742,11 @@ def s32(N):
     S.camera(N, (0.12, 0.22, 1.12), (0.62, 0.76, 1.00), p1=(0.16, 0.28, 1.10), lens=38, fstop=4.0, focus=S.face(dar), easing="linear")
 
 
-# animatic 1 measured these shots dark (mean luma 0.01-0.07): exposure lift per shot, in stops, on top of --exposure
+# a first cut measured these shots dark (mean luma 0.01-0.07): exposure lift per shot, in stops, on top of --exposure
 EXPO = {"05": 1.2, "06": 1.6, "08": 2.8, "10a": 2.6, "10b": 2.8, "10c": 2.8, "25": 2.6, "11": 3.0, "13": 4.2, "14": 1.2, "14c": 0.4,
         "15a": 4.0, "15b": 4.2, "15e": 2.5, "15f": 4.2, "15g": 1.2, "15h": 3.3, "17": 0.9, "18": 4.2, "23a": 3.2, "23b": 3.2,
         "23c": 2.5, "16": 1.5, "26": 1.3, "28": 0.8, "29a": 0.7, "29b": 1.5, "32": 0.8,
-        # lift the morning macro and the dark stretches
+        # the opening read dim and murky: lift the morning macro and the dark stretches
         "01": 1.6, "02": 0.8, "03": 2.6, "04": 1.3, "09": 0.6, "15d": 1.3, "22": 0.8, "30": 0.6, "12m": 1.0, "12n": 1.0, "12p": 0.6}
 a.exposure += EXPO.get(a.shot, 0.0)
 # draft 1 measured real motion (film-tells) in 28% of the film: near-static pushes read as a still. Every quiet shot now
@@ -747,7 +760,7 @@ S.ARC = tuple(float(x) for x in a.arc.split(",")) if a.arc else ARC.get(a.shot)
 if S.ARC and not S.ARC[0] and len(S.ARC) == 1: S.ARC = None
 N, fn = SH[a.shot]
 fn(N)
-# the kumiko door (set pass) takes much of the noon sun: noon shots measured near-black in an early preview
+# the kumiko door (set pass) takes much of the noon sun: noon shots measured near-black in an early cut (1:20-1:40)
 NOON = {"15a": 4.0, "15b": 4.0, "15c": 3.0, "15f": 3.0, "15h": 3.0}
 _nk = a.noon or NOON.get(a.shot, 1.0)
 if _nk != 1.0:
@@ -758,7 +771,7 @@ if a.cam:
     v = [float(x) for x in a.cam.split(",")]
     for o in [o for o in bpy.data.objects if o.type == "CAMERA"]: bpy.data.objects.remove(o, do_unlink=True)
     fo = next((o for o in bpy.data.objects if o.name.endswith("_face") and o.name.startswith("daruma")), None)
-    c = S.camera(N, v[0:3], v[3:6], lens=v[6], fstop=v[7] if len(v) > 7 else 2.8, focus=fo if fo else (Vector(v[3:6]) - Vector(v[0:3])).length)
+    c = S.camera(N, v[0:3], v[3:6], lens=v[6], fstop=v[7] if len(v) > 7 else 2.8, focus=v[8] if len(v) > 8 else (fo if fo else (Vector(v[3:6]) - Vector(v[0:3])).length))
     bpy.context.scene.camera = c
 if a.mkey:
     v = [float(x) for x in a.mkey.split(",")]
@@ -779,4 +792,7 @@ if a.probe:                              # what the camera sees: a 3x3 grid of r
             hits.append(" | ".join(row))
         print(f"PROBE {a.shot} f{f} cam=({o.x:.2f},{o.y:.2f},{o.z:.2f})\n  " + "\n  ".join(hits))
     print("PROBE lights", {l.name: round(l.data.energy, 1) for l in sc.objects if l.type == "LIGHT"})
+S.era_grade(a.shot, a.grade)
+if a.ink:
+    S.ink(a.ink, tuple(float(x) for x in a.inkc.split(",")))
 k3d.render(a)

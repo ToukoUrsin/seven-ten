@@ -328,4 +328,5 @@ for f in range(1, N + 1):
     if a.part == 21: tgf = tg.lerp(Vector(at(f)) + Vector((0, 0, 0.02)), float(k3d.ease(min(1.0, max(0.0, (f - 30) / 70)), "inout")) * 0.45)
     cam.location = pos; cam.rotation_mode = "QUATERNION"; cam.rotation_quaternion = k3d.look_at_quat(pos, tgf, roll=a.roll + hand(t, 0.006, 9))
     cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_quaternion", frame=f)
+S.era_grade("19")
 k3d.render(a)

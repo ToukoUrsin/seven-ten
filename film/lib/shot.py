@@ -115,7 +115,7 @@ def walk_pair(root_L, root_R, path, f0, f1, stride=0.09, lift=0.025, yaw=None):
         return P[i] + (P[i + 1] - P[i]) * u, math.atan2(*(P[i + 1] - P[i])[::-1])
     nsteps = max(1, int(Lt / stride))
     for f in range(f0, f1 + 1):
-        u = (f - f0) / max(1, f1 - f0); s = u * nsteps
+        u = (f - f0) / max(1, f1 - f0); s = u * (nsteps + 0.5)          # +0.5: the trailing foot lands too (it hung in the air)
         for k, (o, side) in enumerate(((root_L, 1), (root_R, -1))):
             ph = s - k * 0.5                                   # the feet half a step apart
             st = math.floor(ph); fr = ph - st
@@ -470,3 +470,72 @@ def ball(name="ball", r=0.105):
     k = 2 * r / max(o.dimensions); o.scale = (k, k, k)
     o.name = name; o.location = (0, 0, r); o.rotation_mode = "QUATERNION"
     return o
+
+
+def ink(width, color=(0.05, 0.035, 0.03)):
+    """Freestyle ink lines over the path-traced frame: silhouettes, creases and borders in a warm sumi, width in px at 100%
+    (scaled with the render size), with a slight hand wobble and taper. Objects the camera never sees get no line."""
+    sc = bpy.context.scene; r = sc.render
+    r.use_freestyle = True
+    r.line_thickness_mode = "ABSOLUTE"
+    r.line_thickness = 1.0
+    off = bpy.data.collections.get("ink_off") or bpy.data.collections.new("ink_off")
+    if off.name not in sc.collection.children: sc.collection.children.link(off)
+    for o in list(sc.objects):
+        hidden = (not o.visible_camera) or o.hide_render or o.type not in ("MESH", "CURVE") or o.name.startswith(("dust", "mote"))
+        if hidden and o.name not in off.objects: off.objects.link(o)
+    vl = bpy.context.view_layer; fs = vl.freestyle_settings
+    fs.crease_angle = math.radians(128)
+    for ls in list(fs.linesets): fs.linesets.remove(ls)
+    ls = fs.linesets.new("ink")
+    ls.select_by_visibility = True; ls.visibility = "VISIBLE"
+    ls.select_by_edge_types = True
+    ls.select_silhouette = True; ls.select_border = True; ls.select_crease = True; ls.select_contour = True
+    ls.select_by_collection = True; ls.collection = off; ls.collection_negation = "EXCLUSIVE"
+    st = ls.linestyle
+    k = 2.0 ** -sc.view_settings.exposure          # lines are composited before the view transform: undo the exposure lift
+    st.color = tuple(c * k for c in color); st.alpha = 0.9
+    st.thickness = width * r.resolution_percentage / 100.0
+    st.thickness_position = "CENTER"
+    st.caps = "ROUND"
+    t = st.thickness_modifiers.new("taper", "ALONG_STROKE")
+    t.mapping = "CURVE"; t.influence = 0.6
+    n = st.geometry_modifiers.new("wobble", "PERLIN_NOISE_1D")
+    n.frequency = 6.0; n.amplitude = 0.6 * r.resolution_percentage / 100.0; n.seed = 7
+
+
+def grade(temp=6500.0, tint=0.0, sat=1.0, lift=0.0):
+    """The era's grade: white point (K; above 6500 warms the picture, below cools it), saturation in the compositor
+    after the bloom, and an exposure lift in stops."""
+    sc = bpy.context.scene; vs = sc.view_settings
+    if temp != 6500.0 or tint:
+        vs.use_white_balance = True; vs.white_balance_temperature = temp; vs.white_balance_tint = tint
+    vs.exposure += lift
+    if sat != 1.0:
+        t = sc.compositing_node_group
+        out = next(n for n in t.nodes if n.type == "GROUP_OUTPUT")
+        src = out.inputs[0].links[0].from_socket
+        h = t.nodes.new("CompositorNodeHueSat")
+        for k, v in (("Hue", 0.5), ("Saturation", sat), ("Value", 1.0), ("Fac", 1.0)):
+            try: h.inputs[k].default_value = v
+            except Exception as e: print("huesat", k, e)
+        t.links.new(src, h.inputs["Image"]); t.links.new(h.outputs["Image"], out.inputs[0])
+
+
+# the eras by colour (one sepia grade for every era hid the time jumps): warm childhood, grey grief,
+# plain daylight school years, blue quake night, clean present, and the warm 7:10 again when the wish comes true
+ERA = {"memory": (7400, 0, 1.08, 0.0), "grief": (5800, 0, 1.0, 0.0), "school": (6500, 0, 1.0, 0.2), "quake": (5200, 0, 1.0, 0.3),
+       "now": (6100, 0, 1.0, 0.35), "home": (7400, 0, 1.08, 0.2), "dawn": (6800, 0, 1.0, 0.2)}
+SHOT_ERA = {**{s: "memory" for s in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10a", "10b", "10c")},
+            **{s: "grief" for s in ("11", "12n", "12m", "12p", "13", "14")},
+            **{s: "school" for s in ("15a", "15b", "15c", "15d", "15f", "15h")},
+            **{s: "quake" for s in ("17", "18", "19", "20", "22")},
+            **{s: "now" for s in ("23a", "23b", "23c", "24c")},
+            **{s: "home" for s in ("24", "25", "26", "27", "28", "29a", "29b")}, "30": "dawn", "32": "dawn"}
+
+
+def era_grade(sid, override=""):
+    """grade a shot by its era (override: "temp,tint,sat,lift", or "0" for none)."""
+    if override == "0": return
+    g = [float(x) for x in override.split(",")] if override else ERA.get(SHOT_ERA.get(sid, ""), None)
+    if g: grade(*g)

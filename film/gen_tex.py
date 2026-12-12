@@ -255,22 +255,22 @@ def drawing(name, kind):
     N = 1024
     im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
     red = (178, 34, 30, 235); blue = (40, 60, 140, 230)
-    if kind == 1:
+    if kind == 1:                     # thick, pressed hard (a five-year-old; it must read at a glance)
         # a house on the right (roof, door), a stick-figure dad with a briefcase walking toward it
-        crayon_line(dr, [(600, 560), (760, 420), (920, 560)], 16, red, 1)
-        crayon_line(dr, [(625, 555), (625, 760), (895, 760), (895, 555)], 16, red, 2)
-        crayon_line(dr, [(735, 760), (735, 650), (790, 650), (790, 760)], 14, red, 3)
+        crayon_line(dr, [(600, 560), (760, 420), (920, 560)], 30, red, 1)
+        crayon_line(dr, [(625, 555), (625, 760), (895, 760), (895, 555)], 30, red, 2)
+        crayon_line(dr, [(735, 760), (735, 650), (790, 650), (790, 760)], 27, red, 3)
         cx, cy = 300, 470
-        crayon_circle(dr, cx, cy, 55, 16, red, 11)
-        crayon_line(dr, [(cx, cy + 55), (cx + 10, cy + 230)], 16, red, 4)
-        crayon_line(dr, [(cx + 10, cy + 230), (cx - 60, cy + 340)], 16, red, 5)
-        crayon_line(dr, [(cx + 10, cy + 230), (cx + 90, cy + 330)], 16, red, 6)
-        crayon_line(dr, [(cx - 90, cy + 120), (cx + 5, cy + 110), (cx + 110, cy + 150)], 16, red, 7)
-        crayon_line(dr, [(cx + 110, cy + 150), (cx + 110, cy + 215), (cx + 190, cy + 215), (cx + 190, cy + 150), (cx + 110, cy + 150)], 14, red, 8)
-        crayon_line(dr, [(cx + 140, cy + 150), (cx + 140, cy + 135), (cx + 160, cy + 135), (cx + 160, cy + 150)], 10, red, 9)
-        crayon_line(dr, [(cx - 24, cy + 10), (cx - 8, cy + 24), (cx + 10, cy + 24), (cx + 24, cy + 8)], 9, red, 12)   # a smile
+        crayon_circle(dr, cx, cy, 55, 30, red, 11)
+        crayon_line(dr, [(cx, cy + 55), (cx + 10, cy + 230)], 30, red, 4)
+        crayon_line(dr, [(cx + 10, cy + 230), (cx - 60, cy + 340)], 30, red, 5)
+        crayon_line(dr, [(cx + 10, cy + 230), (cx + 90, cy + 330)], 30, red, 6)
+        crayon_line(dr, [(cx - 90, cy + 120), (cx + 5, cy + 110), (cx + 110, cy + 150)], 30, red, 7)
+        crayon_line(dr, [(cx + 110, cy + 150), (cx + 110, cy + 215), (cx + 190, cy + 215), (cx + 190, cy + 150), (cx + 110, cy + 150)], 27, red, 8)
+        crayon_line(dr, [(cx + 140, cy + 150), (cx + 140, cy + 135), (cx + 160, cy + 135), (cx + 160, cy + 150)], 19, red, 9)
+        crayon_line(dr, [(cx - 24, cy + 10), (cx - 8, cy + 24), (cx + 10, cy + 24), (cx + 24, cy + 8)], 17, red, 12)   # a smile
         for k in range(3):                                                       # motion lines: walking home
-            crayon_line(dr, [(cx - 170, cy + 160 + 40 * k), (cx - 110, cy + 160 + 40 * k)], 10, red, 20 + k)
+            crayon_line(dr, [(cx - 170, cy + 160 + 40 * k), (cx - 110, cy + 160 + 40 * k)], 19, red, 20 + k)
     else:
         # a small girl and a tall dad holding hands, a sun
         for (cx, cy, s) in ((380, 420, 1.0), (640, 560, 0.7)):

@@ -1632,7 +1632,7 @@ def _dress_last(size_cm, kind):
         cap_ab = (.12, .30)
         H = _tab([0, .1, .2, .3, .4, .5, .6, .7, .8, .88, .94, .98, 1],
                  [.30, .32, .33, .32, .285, .235, .185, .145, .112, .093, .077, .060, .042])
-        heel_h, spring, sole_t = 0.024, 0.014, 0.0095          # toe spring 3.2 cm read as an elf shoe
+        heel_h, spring, sole_t = 0.024, 0.014, 0.0095          # toe spring 3.2 cm read as an elf shoe (it looked melted)
         nn, mm = 2.7, 2.6
         c_t = [0, 0, .012, .032]
     else:  # pump
