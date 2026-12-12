@@ -151,7 +151,7 @@ def rock(dar, N, base=HOME, yaw=0.0, th0=0.0, w0=0.0, kicks=(), phi0=math.pi / 2
     return track
 
 
-def perform(dar, N, beats=(), turns=(), base=HOME, yaw=0.0, phi0=-math.pi / 2, start=1, ease=0.35, give=0.8):
+def perform(dar, N, beats=(), turns=(), base=HOME, yaw=0.0, phi0=-math.pi / 2, start=1, ease=0.35, give=0.8, kicks=()):
     """the daruma acts. beats [(t0, t1, lean_deg[, ease_s])]: from t0 to t1 it pushes itself toward a lean of lean_deg along phi0
     (-pi/2 = toward its face), eased in and out over ease seconds, as a torque on the same rolling model (okiagari.py), so
     its weight, overshoot and rocking stay physical; when a beat ends it is let go and rocks back by itself.
@@ -170,7 +170,7 @@ def perform(dar, N, beats=(), turns=(), base=HOME, yaw=0.0, phi0=-math.pi / 2, s
             t0, t1, lean = b[:3]; v = env(t, t0, t1, b[3] if len(b) > 3 else ease)
             if v > 0.0: e += v * (k * math.sin(math.radians(lean)) - cact * w)
         return e
-    track = D.simulate(0.0, 0.0, (N - start) / FPS, fps=FPS, drive=drive)
+    track = D.simulate(0.0, 0.0, (N - start) / FPS, fps=FPS, kicks=list(kicks), drive=drive)
     poses = okiagari.pose(D, track, phi0=phi0, yaw_rate=0.0, yaw_amp=0.0)
     def yaw_at(f):
         t = (f - start) / FPS; y = yaw
@@ -524,7 +524,7 @@ def grade(temp=6500.0, tint=0.0, sat=1.0, lift=0.0):
 
 # the eras by colour (one sepia grade for every era hid the time jumps): warm childhood, grey grief,
 # plain daylight school years, blue quake night, clean present, and the warm 7:10 again when the wish comes true
-ERA = {"memory": (7400, 0, 1.08, 0.0), "grief": (5800, 0, 1.0, 0.0), "school": (6500, 0, 1.0, 0.2), "quake": (5200, 0, 1.0, 0.3),
+ERA = {"memory": (7400, 0, 1.08, 0.0), "grief": (5800, 0, 1.0, 0.0), "school": (6900, 0, 1.0, 0.2), "quake": (5800, 0, 1.0, 0.6),
        "now": (6100, 0, 1.0, 0.35), "home": (7400, 0, 1.08, 0.2), "dawn": (6800, 0, 1.0, 0.2)}
 SHOT_ERA = {**{s: "memory" for s in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10a", "10b", "10c")},
             **{s: "grief" for s in ("11", "12n", "12m", "12p", "13", "14")},

@@ -35,6 +35,7 @@ def extra(p):
     p.add_argument("--navy", type=str, default="")
     p.add_argument("--ccam", type=str, default="0.86,1.38,0.25")      # shot 14c camera, x,y,height above the step
     p.add_argument("--ctg", type=str, default="0.64,1.64,0.015")      # shot 14c target
+    p.add_argument("--lean30", type=float, default=18.0)  # shot 30: the old daruma leans toward the new one (deg)
     p.add_argument("--arma", type=str, default="-0.25,-0.45")   # shot 12p: the mother's shoulder,elbow raise (rad) with her hand on his head
     p.add_argument("--ink", type=float, default=0.0)     # look-dev: Freestyle ink line width in px at 100% (0 = off)
     p.add_argument("--inkc", type=str, default="0.05,0.035,0.03")
@@ -273,7 +274,7 @@ def s12m(N):
     P, L = S.setup(a, N, "night", sky=0.04)
     S.slippers(dad="step")
     dar = S.daruma("new")
-    if a.shot == "12n": S.perform(dar, N, beats=[(0.8, 99.0, 7.0, 1.6)], yaw=-0.2)      # beside the beads it bows, slowly, and stays bowed
+    if a.shot == "12n": S.perform(dar, N, beats=[(0.6, 99.0, 15.0, 1.4)], yaw=-0.2)     # beside the beads it bows, slowly, and stays bowed
     else: S.at_rest(dar, yaw=-0.2)
     Pr.pumps_pair("mother", 23.5, (-0.08, 0.52, 0.0), -math.pi / 2)
     Pr.leather_pair("boy_black", 19.0, (0.24, 0.56, 0.0), -math.pi / 2, color="black", wear=0.05)
@@ -340,7 +341,7 @@ def s12m(N):
               color=(1.0, 0.72, 0.45))
     S.haze(0.003)
     if a.shot == "12n":            # the beads beside the daruma on the getabako, both sharp
-        S.camera(N, (0.30, 0.40, 1.10), (0.58, 0.76, 0.99), p1=(0.33, 0.42, 1.09), lens=40, fstop=8.0, focus=0.44)
+        S.camera(N, (0.22, 0.78, 1.05), (0.58, 0.74, 0.98), p1=(0.25, 0.775, 1.045), lens=34, fstop=8.0, focus=0.42)   # side on: the bow reads
     elif a.shot == "12p":          # from the tile, past the father's slippers on the step, to the lit paper door: the two of them
         S.camera(N, (0.10, 0.60, 0.36), (-0.15, 3.18, 0.52), p1=(0.09, 0.72, 0.36), tg1=(-0.15, 3.18, 0.51), lens=52, fstop=5.6,
                  focus=2.55)
@@ -594,7 +595,7 @@ def s17(N):
     # the moon through the door glass finds its face
     L["moon_face"] = k3d.light("moon_face", (0.42, 0.06, 1.55), (0.66, 0.80, 1.00), 6.0, kind="SPOT", cone=30, blend=0.6, radius=0.06,
                                color=(0.60, 0.70, 1.0))
-    S.camera(N, (0.50, 0.30, 1.04), (0.66, 0.80, 0.98), p1=(0.52, 0.36, 1.03), lens=50, fstop=4.0, focus=S.face(dar), shake=shake)
+    S.camera(N, (0.54, 0.50, 1.03), (0.66, 0.80, 0.98), p1=(0.55, 0.53, 1.02), lens=45, fstop=4.0, focus=S.face(dar), shake=shake)
 
 
 @shot("18", 168)
@@ -716,13 +717,15 @@ def s29b(N):
 
 @shot("30", 264)
 def s30(N):
-    """January morning: a new small one-eyed daruma beside the old one. Slow pull back to the whole genkan."""
+    """January morning: a new small one-eyed daruma beside the old one, and the old one leans toward it. Slow pull back to the
+    whole genkan."""
     P, L = S.setup(a, N, "morning", sky=0.08)
     S.slippers(dad=None, kid=False)          # the son wears his father's slippers now (29b)
     S.kid_shoes(27.5, loc=(0.18, 0.55), yaw=-math.pi / 2, wear=0.55, name="son")
     S.kid_shoes(14.0, loc=(-0.08, 0.60), yaw=-math.pi / 2, wear=0.1, name="tiny")
-    dar = S.daruma("old", eye2=1.0); S.at_rest(dar, yaw=-0.30)
-    new = S.daruma("new", name="daruma_small", drawing=2, scale=0.62); S.at_rest(new, base=(0.60, 0.70, Wd.CAB_TOP), yaw=-0.50)
+    dar = S.daruma("old", eye2=1.0)
+    S.perform(dar, N, beats=[(2.5, 99.0, a.lean30, 1.4)], yaw=-0.85)      # side by side; the old one leans toward the new one
+    new = S.daruma("new", name="daruma_small", drawing=2, scale=0.62); S.at_rest(new, base=(0.57, 0.74, Wd.CAB_TOP), yaw=-0.25)
     # pull back toward the door corner, so the two faces stay toward us and the whole genkan opens up below them
     S.camera(N, (0.52, 0.42, 1.02), (0.64, 0.78, 1.00), p1=(0.06, 0.12, 1.45), tg1=(0.56, 0.78, 0.80), lens=28, fstop=4.0,
              focus=S.face(dar), easing="inout")
@@ -737,7 +740,7 @@ def s32(N):
     S.kid_shoes(27.5, loc=(0.05, 0.55), yaw=-math.pi / 2, wear=0.55, mud=0.2, name="son")
     S.kid_shoes(14.0, loc=(-0.12, 0.42), wear=0.1, name="tiny")
     dar = S.daruma("old", eye2=1.0); S.at_rest(dar, yaw=-0.55)          # both faces toward the camera's path: the new one's
-    new = S.daruma("new", name="daruma_small", drawing=2, scale=0.62); S.at_rest(new, base=(0.60, 0.70, Wd.CAB_TOP), yaw=-0.80)   # one eye reads
+    new = S.daruma("new", name="daruma_small", drawing=2, scale=0.62); S.at_rest(new, base=(0.57, 0.74, Wd.CAB_TOP), yaw=-0.80)   # one eye reads
     Wd.dust_motes(n=220, box_lo=(-0.8, 0.0, 0.05), box_hi=(0.8, 1.4, 1.6), frames=(1, N), seed=32)
     S.camera(N, (0.12, 0.22, 1.12), (0.62, 0.76, 1.00), p1=(0.16, 0.28, 1.10), lens=38, fstop=4.0, focus=S.face(dar), easing="linear")
 

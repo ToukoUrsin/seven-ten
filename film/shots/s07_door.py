@@ -26,6 +26,7 @@ def extra(p):
     p.add_argument("--aimA", type=float, default=0.0, help="A: shift the aim left (m) so the doll leaves the frame edge")
     p.add_argument("--cabglow", type=float, default=0.0, help="A: kitchen spill on the cabinet top (W)")
     p.add_argument("--fill", type=float, default=0.0, help="A: warm kitchen spill on the daruma's near cheek (W)")
+    p.add_argument("--lean", type=float, default=10.0)   # act 3: how far it leans toward the door (deg)
     p.add_argument("--act", type=int, default=1, help="1 = shot 7 (the father comes home) | 3 = shot 24 (years later, the son comes home)")
 a = k3d.args(extra)
 N = 144; FPS = 24
@@ -64,9 +65,14 @@ else:   # years later: the father's slippers kept at the back of the step; the s
 D = okiagari.Daruma(R=DG.R_ROCK, d=DG.R_ROCK - (DG.R - DG.D_COM))
 dar = Wd.daruma(eye1=1.0, eye2=0.0, fade=0.0, wear=0.05) if a.act == 1 else Wd.daruma(eye1=1.0, eye2=0.0, fade=0.30, wear=0.15, chip=1.0)
 DOOR0, DOOR1 = 58, 82                                   # door slides open
-track = D.simulate(0.0, 0.0, (N - 1) / FPS, fps=FPS, kicks=[((DOOR1 - 1) / FPS, 1.6), ((DOOR1 + 30) / FPS, -0.5)])
-poses = okiagari.pose(D, track, phi0=math.pi / 2, yaw_rate=0.0, yaw_amp=0.05, base=(0.0, 0.0))
-Wd.place_daruma(dar, poses, start=1, base=Wd.DARUMA_HOME, yaw=a.yaw)   # 3/4 toward the door   # A: 3/4 toward the door, B: face to the glass
+if a.act == 3:     # years later: as his shadow grows on the glass it leans toward the door and holds, then the door's jolt
+    import shot as S
+    S.perform(dar, N, beats=[(0.9, (DOOR1 - 4) / FPS, a.lean, 0.6)], kicks=[((DOOR1 - 1) / FPS, -1.6), ((DOOR1 + 30) / FPS, 0.5)],
+              base=Wd.DARUMA_HOME, yaw=a.yaw)
+else:
+    track = D.simulate(0.0, 0.0, (N - 1) / FPS, fps=FPS, kicks=[((DOOR1 - 1) / FPS, 1.6), ((DOOR1 + 30) / FPS, -0.5)])
+    poses = okiagari.pose(D, track, phi0=math.pi / 2, yaw_rate=0.0, yaw_amp=0.05, base=(0.0, 0.0))
+    Wd.place_daruma(dar, poses, start=1, base=Wd.DARUMA_HOME, yaw=a.yaw)   # A: 3/4 toward the door, B: face to the glass
 
 # the door
 door = P["door"]
