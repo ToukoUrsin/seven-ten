@@ -25,9 +25,10 @@ class Daruma:
         tq = -m * R * d * math.sin(th) * w * w - m * G * d * math.sin(th) - self.c * w - self.mu * math.tanh(w / 0.05) + ext
         return tq / M
 
-    def simulate(self, th0, w0, seconds, fps=24, sub=100, release_t=0.0, kicks=()):
+    def simulate(self, th0, w0, seconds, fps=24, sub=100, release_t=0.0, kicks=(), drive=None):
         """Returns per-frame (t, th, w, x_roll). Before release_t the toy is held at th0 (pinned by a fallen slipper).
-        kicks: [(t, impulse_w)] sudden changes of angular velocity (aftershock jolts through the floor)."""
+        kicks: [(t, impulse_w)] sudden changes of angular velocity (aftershock jolts through the floor).
+        drive(t, th, w): an extra torque (N m), the toy's own effort when it acts; the rolling physics stays the same."""
         dt = 1.0 / (fps * sub)
         n = int(round(seconds * fps)) + 1
         th, w, x = th0, w0, 0.0
@@ -42,10 +43,11 @@ class Daruma:
                     w += kicks[ki][1]; ki += 1
                 if t < release_t:
                     t += dt; continue
-                a1 = self.acc(th, w); k1 = (w, a1)
-                a2 = self.acc(th + 0.5 * dt * k1[0], w + 0.5 * dt * k1[1]); k2 = (w + 0.5 * dt * k1[1], a2)
-                a3 = self.acc(th + 0.5 * dt * k2[0], w + 0.5 * dt * k2[1]); k3 = (w + 0.5 * dt * k2[1], a3)
-                a4 = self.acc(th + dt * k3[0], w + dt * k3[1]); k4 = (w + dt * k3[1], a4)
+                e = drive(t, th, w) if drive else 0.0
+                a1 = self.acc(th, w, e); k1 = (w, a1)
+                a2 = self.acc(th + 0.5 * dt * k1[0], w + 0.5 * dt * k1[1], e); k2 = (w + 0.5 * dt * k1[1], a2)
+                a3 = self.acc(th + 0.5 * dt * k2[0], w + 0.5 * dt * k2[1], e); k3 = (w + 0.5 * dt * k2[1], a3)
+                a4 = self.acc(th + dt * k3[0], w + dt * k3[1], e); k4 = (w + dt * k3[1], a4)
                 dth = dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
                 w += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
                 th += dth

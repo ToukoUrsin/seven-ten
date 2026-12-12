@@ -1,6 +1,7 @@
 """titles.py: the title card and the credits, drawn with PIL.
   python3 titles.py title OUT_DIR N_FRAMES WxH FIRST_INDEX        -> f####.png: "7:10" on black, fading in and out
   python3 titles.py credits IN_DIR OUT_DIR FIRST_INDEX             -> the credit cards over the frames of shot 32
+  python3 titles.py epigraph OUT_DIR N_FRAMES WxH FIRST_INDEX     -> the opening card: what the daruma's two eyes mean
 Fonts: film/fonts (Yuji Syuku, OFL)."""
 import sys, pathlib
 import numpy as np
@@ -40,6 +41,22 @@ def title(out, n, res, first):
         im.save(out / ("f%04d.png" % (first + i)))
 
 
+EPIGRAPH_JA = "願いを込めて片目を描き、叶ったらもう片方の目を描く。"
+EPIGRAPH_EN = ["A daruma gets one eye when a wish is made,", "and the other when it comes true."]
+
+
+def epigraph(out, n, res, first):
+    W, H = (int(v) for v in res.split("x")); out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
+    ja = text_layer((W, H), [EPIGRAPH_JA], int(H * 0.040), 0.43)
+    en = text_layer((W, H), EPIGRAPH_EN, int(H * 0.030), 0.58)
+    lay = Image.fromarray(np.maximum(np.asarray(ja), np.asarray(en)))
+    for i in range(n):
+        a = ramp(i, n, 20) ** 1.5
+        im = Image.new("RGB", (W, H), (3, 3, 3))
+        im = Image.composite(Image.new("RGB", (W, H), (236, 226, 208)), im, lay.point(lambda v: int(v * a)))
+        im.save(out / ("f%04d.png" % (first + i)))
+
+
 def credits(src, out, first):
     fs = sorted(pathlib.Path(src).glob("f*.png")); out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     n = len(fs); per = n / len(CARDS)
@@ -56,4 +73,5 @@ def credits(src, out, first):
 
 if __name__ == "__main__":
     if sys.argv[1] == "title": title(sys.argv[2], int(sys.argv[3]), sys.argv[4], int(sys.argv[5]))
+    elif sys.argv[1] == "epigraph": epigraph(sys.argv[2], int(sys.argv[3]), sys.argv[4], int(sys.argv[5]))
     else: credits(sys.argv[2], sys.argv[3], int(sys.argv[4]))

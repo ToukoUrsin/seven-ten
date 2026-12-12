@@ -306,8 +306,8 @@ def lying(o, xy, rot_euler, floor_z=0.0, spin=0.0):
 
 def place_daruma(o, poses, start=1, base=(0, 0, 0), yaw=0.0):
     """key the daruma from a list of (origin xyz, 3x3 rotation) in the base frame, starting at frame start."""
-    Rb = Matrix.Rotation(yaw, 3, "Z")
     for f, (org, Rm) in enumerate(poses, start=start):
+        Rb = Matrix.Rotation(yaw(f) if callable(yaw) else yaw, 3, "Z")
         Rw = Rb @ Matrix(np.asarray(Rm).tolist())
         o.location = Vector(base) + Rb @ Vector(org)
         o.rotation_quaternion = Rw.to_quaternion()

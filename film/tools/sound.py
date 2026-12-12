@@ -265,7 +265,7 @@ def main():
     mix[:len(mus)] += mus[:len(mix)] * db(-2.0)
     mix = mix[:T(L)]
     mix = fade(mix, 0.5, 3.0)
-    y, rep = master(mix, target_lufs=-16.0, ceil_dbtp=-1.5)
+    y, rep = master(mix, target_lufs=-16.0, ceil_dbtp=-2.6)
     write_wav(out, y)
     json.dump({"master": rep, "length_s": L, "lufs": round(float(lufs(y)), 2), "tp": round(float(true_peak_db(y)), 2), "events": log}, open(out + ".json", "w"), indent=1)
     print("sound: %.1f s, %.1f LUFS, TP %.1f dBTP, %d effects" % (L, lufs(y), true_peak_db(y), len(log)))

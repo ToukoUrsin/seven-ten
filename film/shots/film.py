@@ -181,6 +181,7 @@ def toe_to_toe(N, big="dad", kid_size=14.0, run=True, era="evening", door=1.0, e
 
 @shot("08", 96)
 def s08(N):
+    """7:10, the father home: the boy's 14 cm red-striped sneakers skid in on the tile and stop toe to toe with his black shoes."""
     toe_to_toe(N, "dad", 14.0)
 
 
@@ -215,25 +216,33 @@ def ritual(N, size, mood):
 
 
 @shot("10a", 96)
-def s10a(N): ritual(N, 15.0, "rain")
+def s10a(N):
+    """The ritual, rain: 7:10, toe to toe again, the sneakers a size bigger (15 cm)."""
+    ritual(N, 15.0, "rain")
 
 
 @shot("10b", 96)
-def s10b(N): ritual(N, 16.0, "summer")
+def s10b(N):
+    """The ritual, summer: toe to toe, 16 cm."""
+    ritual(N, 16.0, "summer")
 
 
 @shot("10c", 96)
-def s10c(N): ritual(N, 17.0, "autumn")
+def s10c(N):
+    """The ritual, autumn: toe to toe, 17 cm."""
+    ritual(N, 17.0, "autumn")
 
 
 @shot("11", 144)
 def s11(N):
-    """7:10. The door stays shut. Hold on the daruma; slow push."""
+    """7:10. The door stays shut. The daruma leans toward it, waits, strains a little further, and sinks back, rocking."""
     P, L = S.setup(a, N, "evening", sky=0.05, vol=0.02)
     L["porch"].data.energy = 0.0; L["house"].data.energy = 14.0
     S.clock(P, N, 7, 10, 0)
     S.slippers(dad="step"); S.kid_shoes(17.0, loc=(-0.20, 0.70))
-    dar = S.daruma("new"); S.at_rest(dar, yaw=-0.4)
+    dar = S.daruma("new")
+    S.perform(dar, N, beats=[(1.0, 5.0, 11.0, 0.9), (2.5, 3.7, 5.0, 0.4)], turns=[(0.3, 0.9, 29.0)], yaw=-0.9)
+    # at the chime it turns from the clock to the door, leans toward it, strains a little further, and sinks back
     # from the door's side: its face, one eye painted, watching the door that does not open; a slow push
     S.camera(N, (0.38, 0.40, 1.01), FACE + Vector((0.03, 0.0, 0.0)), p1=(0.45, 0.50, 1.00), lens=40, fstop=2.8,
              focus=S.face(dar))
@@ -259,7 +268,9 @@ def s12m(N):
     and its torn paper packet; the father's navy slippers still on the step, waiting."""
     P, L = S.setup(a, N, "night", sky=0.04)
     S.slippers(dad="step")
-    dar = S.daruma("new"); S.at_rest(dar, yaw=-0.2)
+    dar = S.daruma("new")
+    if a.shot == "12n": S.perform(dar, N, beats=[(0.8, 99.0, 7.0, 1.6)], yaw=-0.2)      # beside the beads it bows, slowly, and stays bowed
+    else: S.at_rest(dar, yaw=-0.2)
     Pr.pumps_pair("mother", 23.5, (-0.08, 0.52, 0.0), -math.pi / 2)
     Pr.leather_pair("boy_black", 19.0, (0.24, 0.56, 0.0), -math.pi / 2, color="black", wear=0.05)
     g = np.random.default_rng(12)
@@ -328,6 +339,7 @@ def s12m(N):
 
 @shot("12n", 96)
 def s12n(N):
+    """The night of the funeral: prayer beads beside the daruma on the getabako. It bows, slowly, and stays bowed."""
     s12m(N)
 
 
@@ -629,19 +641,26 @@ def years_after(N, stage):
 
 
 @shot("23a", 120)
-def s23a(N): years_after(N, 1)
+def s23a(N):
+    """Years later, evening: the grown son's red-striped sneakers (27.5 cm) on the tile."""
+    years_after(N, 1)
 
 
 @shot("23b", 120)
-def s23b(N): years_after(N, 2)
+def s23b(N):
+    """A woman's camel heels now stand beside them."""
+    years_after(N, 2)
 
 
 @shot("23c", 120)
-def s23c(N): years_after(N, 3)
+def s23c(N):
+    """And a child's tiny sneakers (14 cm)."""
+    years_after(N, 3)
 
 
 @shot("25", 96)
 def s25(N):
+    """7:10: the tiny sneakers skid in and stop toe to toe with the grown son's red-striped shoes."""
     toe_to_toe(N, "son", 14.0)
 
 
@@ -655,16 +674,18 @@ def s26(N):
 
 @shot("28", 192)
 def s28(N):
+    """A brush enters from the frame edge and paints the old daruma's second eye."""
     paint_eye(N, 2, "old", "evening", 60, 130)
 
 
 @shot("29a", 120)
 def s29a(N):
-    """The daruma, two eyes, facing the door."""
+    """The daruma, two eyes, facing the door: it rocks twice, quick, and settles."""
     P, L = S.setup(a, N, "evening", sky=0.05, vol=0.02)
     L["house"].data.energy = 28.0
     S.slippers(dad="kept", dust=0.6)
-    dar = S.daruma("old", eye2=1.0); S.at_rest(dar, yaw=0.0)
+    dar = S.daruma("old", eye2=1.0)
+    S.perform(dar, N, beats=[(0.7, 1.05, 9.0, 0.12), (1.45, 1.8, 9.0, 0.12)], yaw=0.0)
     S.camera(N, (0.47, 0.16, 1.00), (0.66, 0.80, 1.01), p1=(0.49, 0.24, 1.003), lens=55, fstop=2.0, focus=S.face(dar))
 
 
@@ -687,8 +708,8 @@ def s30(N):
     S.slippers(dad=None, kid=False)          # the son wears his father's slippers now (29b)
     S.kid_shoes(27.5, loc=(0.18, 0.55), yaw=-math.pi / 2, wear=0.55, name="son")
     S.kid_shoes(14.0, loc=(-0.08, 0.60), yaw=-math.pi / 2, wear=0.1, name="tiny")
-    dar = S.daruma("old", eye2=1.0); S.at_rest(dar, yaw=0.1)
-    new = S.daruma("new", name="daruma_small", drawing=2, scale=0.62); S.at_rest(new, base=(0.60, 0.70, Wd.CAB_TOP), yaw=-0.15)
+    dar = S.daruma("old", eye2=1.0); S.at_rest(dar, yaw=-0.30)
+    new = S.daruma("new", name="daruma_small", drawing=2, scale=0.62); S.at_rest(new, base=(0.60, 0.70, Wd.CAB_TOP), yaw=-0.50)
     # pull back toward the door corner, so the two faces stay toward us and the whole genkan opens up below them
     S.camera(N, (0.52, 0.42, 1.02), (0.64, 0.78, 1.00), p1=(0.06, 0.12, 1.45), tg1=(0.56, 0.78, 0.80), lens=28, fstop=4.0,
              focus=S.face(dar), easing="inout")
@@ -702,8 +723,8 @@ def s32(N):
     S.slippers(dad=None, dust=0.2)
     S.kid_shoes(27.5, loc=(0.05, 0.55), yaw=-math.pi / 2, wear=0.55, mud=0.2, name="son")
     S.kid_shoes(14.0, loc=(-0.12, 0.42), wear=0.1, name="tiny")
-    dar = S.daruma("old", eye2=1.0); S.at_rest(dar, yaw=0.1)
-    new = S.daruma("new", name="daruma_small", drawing=2, scale=0.62); S.at_rest(new, base=(0.60, 0.70, Wd.CAB_TOP), yaw=-0.15)
+    dar = S.daruma("old", eye2=1.0); S.at_rest(dar, yaw=-0.55)          # both faces toward the camera's path: the new one's
+    new = S.daruma("new", name="daruma_small", drawing=2, scale=0.62); S.at_rest(new, base=(0.60, 0.70, Wd.CAB_TOP), yaw=-0.80)   # one eye reads
     Wd.dust_motes(n=220, box_lo=(-0.8, 0.0, 0.05), box_hi=(0.8, 1.4, 1.6), frames=(1, N), seed=32)
     S.camera(N, (0.12, 0.22, 1.12), (0.62, 0.76, 1.00), p1=(0.16, 0.28, 1.10), lens=38, fstop=4.0, focus=S.face(dar), easing="linear")
 

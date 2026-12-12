@@ -151,6 +151,36 @@ def rock(dar, N, base=HOME, yaw=0.0, th0=0.0, w0=0.0, kicks=(), phi0=math.pi / 2
     return track
 
 
+def perform(dar, N, beats=(), turns=(), base=HOME, yaw=0.0, phi0=-math.pi / 2, start=1, ease=0.35, give=0.8):
+    """the daruma acts. beats [(t0, t1, lean_deg[, ease_s])]: from t0 to t1 it pushes itself toward a lean of lean_deg along phi0
+    (-pi/2 = toward its face), eased in and out over ease seconds, as a torque on the same rolling model (okiagari.py), so
+    its weight, overshoot and rocking stay physical; when a beat ends it is let go and rocks back by itself.
+    turns [(t0, t1, dyaw_deg)]: it turns on its bottom pole by dyaw, eased. give: damping of its own effort (1 = critical)."""
+    D = okiD()
+    k = D.m * 9.81 * D.d
+    Mi = D.m * (D.R - D.d) ** 2 + D.I
+    cact = give * 2.0 * math.sqrt(k * Mi)
+    def env(t, t0, t1, ease):
+        a = min(1.0, max(0.0, (t - t0) / ease)); b = min(1.0, max(0.0, (t1 - t) / ease))
+        a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b)
+        return min(a, b)
+    def drive(t, th, w):
+        e = 0.0
+        for b in beats:
+            t0, t1, lean = b[:3]; v = env(t, t0, t1, b[3] if len(b) > 3 else ease)
+            if v > 0.0: e += v * (k * math.sin(math.radians(lean)) - cact * w)
+        return e
+    track = D.simulate(0.0, 0.0, (N - start) / FPS, fps=FPS, drive=drive)
+    poses = okiagari.pose(D, track, phi0=phi0, yaw_rate=0.0, yaw_amp=0.0)
+    def yaw_at(f):
+        t = (f - start) / FPS; y = yaw
+        for t0, t1, d in turns:
+            u = min(1.0, max(0.0, (t - t0) / max(1e-6, t1 - t0))); y += math.radians(d) * u * u * (3 - 2 * u)
+        return y
+    Wd.place_daruma(dar, poses, start=start, base=base, yaw=yaw_at)
+    return track
+
+
 def at_rest(dar, base=HOME, yaw=0.0):
     dar.location = base; dar.rotation_quaternion = Quaternion((0, 0, 1), yaw)
 
@@ -406,25 +436,26 @@ def keyval(dar, node_name, keys):
         n.outputs[0].default_value = v; n.outputs[0].keyframe_insert("default_value", frame=f)
 
 
-def schoolbag(name="bag", color=(0.035, 0.035, 0.04), size=(0.26, 0.18, 0.30)):
-    """a randoseru-like hard school bag (box with rounded edges, flap, two buckles)."""
-    m = Wd.simple(name + "_leather", color, rough=0.30, coat=0.6)
+def schoolbag(name="bag", color=(0.20, 0.025, 0.02), size=(0.26, 0.18, 0.30)):
+    """a randoseru-like hard school bag (box with rounded edges, flap, two buckles), deep red leather."""
+    m = Wd.simple(name + "_leather", color, rough=0.42, coat=0.25)
     w, d, h = size
     o = k3d.solid_box(name, (-w / 2, -d / 2, 0.0), (w / 2, d / 2, h), material=m, bevel=0.03)
     o.rotation_mode = "QUATERNION"
+    inv = Matrix.Translation(o.location).inverted()       # solid_box puts its origin at its centre: keep the parts where drawn
     # the flap: a slightly bigger rounded lid over the top and down most of the front (-y), a steel clasp at its end,
     # two shoulder straps on the back: the randoseru silhouette
     fm = Wd.simple(name + "_flap", tuple(c * 1.4 for c in color), rough=0.25, coat=0.8)
     flap = k3d.solid_box(name + "_flap", (-w / 2 - 0.006, -d / 2 - 0.008, h - 0.012), (w / 2 + 0.006, d / 2 + 0.006, h + 0.008), material=fm, bevel=0.012)
-    flap.parent = o
+    flap.parent = o; flap.matrix_parent_inverse = inv
     front = k3d.solid_box(name + "_lid", (-w / 2 - 0.006, -d / 2 - 0.012, h * 0.28), (w / 2 + 0.006, -d / 2 - 0.002, h + 0.004), material=fm, bevel=0.014)
-    front.parent = o
+    front.parent = o; front.matrix_parent_inverse = inv
     steel = Wd.simple(name + "_clasp", (0.75, 0.74, 0.70), rough=0.2, metal=1.0)
     cl = k3d.solid_box(name + "_clasp", (-0.018, -d / 2 - 0.018, h * 0.30), (0.018, -d / 2 - 0.010, h * 0.36), material=steel, bevel=0.003)
-    cl.parent = o
+    cl.parent = o; cl.matrix_parent_inverse = inv
     for sx in (-1, 1):
         st = k3d.solid_box(name + "_strap%d" % sx, (sx * w * 0.28 - 0.014, d / 2, h * 0.15), (sx * w * 0.28 + 0.014, d / 2 + 0.035, h * 0.92), material=m, bevel=0.010)
-        st.parent = o
+        st.parent = o; st.matrix_parent_inverse = inv
     return o
 
 
