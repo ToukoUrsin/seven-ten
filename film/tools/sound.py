@@ -165,18 +165,16 @@ def score(length, path, S=None):
     """sections' "at" is (shot id, seconds into that shot as written in film.py); S resolves it (see main)."""
     here = os.path.dirname(os.path.abspath(__file__))
     cue = {"bpm": 66, "length_s": length, "key": "F major", "seed": 7, "progression": ["I", "vi", "IV", "Isus"], "chord_bars": 2,
-           "sections": [{"at": ("01", 0.0), "kind": "drone", "level": -15},   # a quiet bed under the painting from the first frame
+           "sections": [{"at": ("00k", 0.0), "kind": "drone", "level": -15},  # a quiet bed under the morning from the first frame
                         {"at": ("04", 0.0), "kind": "drone", "level": -10},
-                        {"at": ("08", 0.0), "kind": "drone", "level": -4},     # shot 8: the music enters with the toe to toe
-                        {"at": ("10a", 0.0), "kind": "pulse", "level": -6},    # the ritual montage
+                        {"at": ("08k", 2.5), "kind": "drone", "level": -4},    # the music enters as the boy runs to him
+                        {"at": ("10k1", 1.0), "kind": "pulse", "level": -6},   # the same lift, year after year
+                        {"at": ("07e", 0.0), "kind": "drone", "level": -12},   # the evening nobody comes
                         {"at": ("12n", 0.0), "kind": "drone", "level": -11},   # the night of the funeral
-                        {"at": ("15f", 0.0), "kind": "pulse", "level": -6},    # the years
-                        {"at": ("15f", 3.0), "kind": "drone", "level": -10},   # the years thin out
-                        {"at": ("17", 0.0), "kind": "out"},                    # the quake: no music
-                        {"at": ("19", 5.5), "kind": "build", "level": -6},
-                        {"at": ("20", 3.0), "kind": "drop", "level": -3},      # it stands up
-                        {"at": ("22", 0.0), "kind": "drone", "level": -6},     # morning after
-                        {"at": ("23a", 0.0), "kind": "pulse", "level": -7},    # time
+                        {"at": ("16g", 0.0), "kind": "pulse", "level": -7},    # the years at the altar
+                        {"at": ("16g", 9.0), "kind": "drone", "level": -10},
+                        {"at": ("23c", 0.0), "kind": "pulse", "level": -7},    # time
+                        {"at": ("25k", 2.5), "kind": "drone", "level": -4},    # his own child runs to him
                         {"at": ("27", 0.0), "kind": "drone", "level": -5},     # the base: the drawing
                         {"at": ("29a", 0.0), "kind": "pulse", "level": -4},    # two eyes
                         {"at": ("T", 0.0), "kind": "drone", "level": -6},
@@ -202,43 +200,35 @@ def events(S):
                 if dt + len(snd) / SR > o + 0.5: snd = snd[int((o - dt) * SR):]; dt = o
                 else: return
         E.append((S[sid] + dt, snd, gain, p, sid))
+    at("00k", 2.0, brush(1.3, 0.8, 1), -3)                       # he paints the daruma
     at("01", 1.6, brush(1.4), -2)
     at("03", 1.0, crayon(7), -2)
     at("04", 1.2, rocking(4, 5, 0.40), -1)
     for k in range(5): at("06", 0.05 + k, tick(k), -6)
     at("06", 3.0, chime(), -3)
-    at("07", 1.5, door_slide(1.8, 1), -2); at("07", 3.6, rocking(7, 4, 0.36, 0.7), -3)
-    at("08", 0.35, steps(8, 0.15, 0.9), -3)
-    at("09", 0.67, slam(1.0, 9), 0); at("09", 0.72, rocking(9, 6, 0.30, 1.0), -1)
-    at("10a", 0.0, bed("rain", 4.2, 1), -4); at("10a", 1.8, tok(101, 0.8), -4)
-    at("10b", 0.0, bed("cicadas", 4.2, 2), -6); at("10b", 1.8, tok(102, 0.8), -4)
-    at("10c", 0.0, bed("wind", 4.2, 3), -6); at("10c", 1.8, tok(103, 0.8), -4)
-    at("11", 0.0, bed("rain", 6.2, 4), -8); at("11", 0.3, chime(), -4)
-    for k in range(5): at("12", 0.3 + k, tick(20 + k), -8)
+    at("07", 0.2, steps(5, 0.5, 0.6, 7), -8); at("07", 2.9, door_slide(1.8, 1), -2)   # his steps outside the glass, then the door
+    at("08k", 0.3, steps(5, 0.5, 0.7, 8), -6); at("08k", 1.0, steps(10, 0.22, 0.5, 81), -9)   # him walking in; the boy running
+    at("08k", 3.33, thump(0.5, 82, 80, 500), -6)                  # the catch
+    at("10k1", 0.0, bed("cicadas", 4.2, 2), -10); at("10k1", 0.0, steps(4, 0.22, 0.5, 103), -9); at("10k1", 1.0, thump(0.5, 101, 80, 500), -6)
+    at("10k2", 0.0, bed("wind", 4.2, 3), -10); at("10k2", 0.0, steps(4, 0.22, 0.5, 104), -9); at("10k2", 1.0, thump(0.5, 102, 80, 500), -6)
+    at("07e", 0.0, bed("rain", 6.4, 4), -8)   # the evening nobody comes
+    at("07r", 0.4, rocking(71, 3, 0.2, 0.5), -8); at("07r", 2.9, tok(72, 0.4), -10)
+    for k, t in enumerate((0.45, 1.15, 1.85)): at("08r", t, rocking(80 + k, 3, 0.25, 0.9), -3)   # the hops
+    for k in range(3): at("11w", 0.2 + k, tick(110 + k), -10)
+    for k in range(4): at("11c", 0.2 + k, tick(113 + k), -9)
+    for k in range(3): at("11s", 0.2 + k, tick(117 + k), -11)
+    at("11w", 0.0, bed("rain", 9.4, 11), -12)
     at("12n", 0.0, bed("wind", 4.2, 121), -16); at("12m", 1.0, bed("wind", 6.2, 12), -16)
-    at("12p", 0.0, bed("wind", 6.4, 122), -19)
+    at("12k", 0.0, bed("wind", 7.2, 122), -18)
     for k in range(5): at("24c", 0.05 + k, tick(240 + k), -6)
     at("24c", 3.0, chime(), -3)
-    at("13", 0.5, steps(9, 0.22, 0.6, 13), -5)
     for k in range(6): at("14", 0.2 + k, tick(40 + k), -12)
-    at("15a", 1.0, thump(0.9, 151), -2); at("15a", 2.0, rocking(151, 6, 0.28, 1.0), -1); at("15a", 2.2, roll(1.2, 0.8, 151), -4)
-    at("15b", 0.0, bed("cicadas", 5.6, 5), -10)
-    at("15c", 1.375, thump(1.0, 153, 60, 600), -1); at("15c", 1.4, rocking(153, 6, 0.33), -2); at("15c", 0.0, roll(1.4, 0.7, 153), -6)
-    for k in range(3): at("15d", 0.1 + k, tick(60 + k), -8)
-    at("15d", 2.0, chime((659.3,), vel=0.8), -5)
-    at("15e", 0.0, bed("rain", 5.6, 6), -10); at("15e", 1.25, slam(0.7, 155), -3); at("15e", 1.3, rocking(155, 7, 0.36), -1)
-    at("15f", 0.0, bed("birds", 5.6, 7), -10)
-    at("15g", 0.0, bed("wind", 5.6, 8), -6); at("15g", 0.83, slam(1.0, 157), 0); at("15g", 0.9, rocking(157, 7, 0.4), -1)
-    at("15h", 0.0, bed("cicadas", 5.6, 9), -12)
-    at("16", 1.08, thump(0.8, 161), -2); at("16", 2.5, rocking(161, 3, 0.22), -3); at("16", 2.5, roll(2.0, 0.8, 161), -4)
-    at("16", 4.5, rocking(162, 6, 0.30), -2)
-    at("17", 1.5, bed("rumble", 8.5, 17), 0); at("17", 8.4, click(0.8), -6)
-    at("18", 0.0, bed("rumble", 4.6, 18, 1.3), 0); at("18", 1.2, crash(18, 4.0), 0); at("18", 2.2, rocking(181, 4, 0.2, 1.1), -2)
-    at("20", 1.1, bed("rumble", 2.0, 20, 0.8), -2); at("20", 1.2, rocking(201, 9, 0.45, 1.0), -1)
-    at("22", 0.0, bed("birds", 8.0, 22), -8)
-    at("23a", 0.0, bed("birds", 15.0, 23), -14)
-    at("24", 1.5, door_slide(1.8, 24), -2)
-    at("25", 0.35, steps(8, 0.15, 0.9, 25), -3)
+    for k in range(4): at("16g", 1.2 + 3.0 * k, chime((1046.5,), vel=0.55), -9)   # the rin at each visit
+    at("23c", 0.0, bed("birds", 3.2, 23), -14)
+    at("24", 0.2, steps(5, 0.5, 0.6, 24), -8); at("24", 2.9, door_slide(1.8, 24), -2)
+    at("25k", 0.3, steps(5, 0.5, 0.7, 25), -6); at("25k", 1.0, steps(12, 0.2, 0.45, 251), -10)
+    at("25k", 3.33, thump(0.45, 252, 80, 500), -6)
+    at("26r", 0.1, rocking(261, 7, 0.36, 1.0), -1)
     at("26", 0.6, thump(0.5, 26, 100, 900), -4); at("26", 1.2, rocking(260, 3, 0.2, 0.9), -2); at("26", 1.5, roll(2.2, 0.9, 26), -3)
     at("27", 0.2, roll(2.0, 0.7, 27), -4); at("27", 2.2, tok(270, 0.6), -4)
     at("28", 2.5, brush(1.6, 1.0, 28), -1)

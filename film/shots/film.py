@@ -41,6 +41,13 @@ def extra(p):
     p.add_argument("--ink", type=float, default=0.0)     # look-dev: Freestyle ink line width in px at 100% (0 = off)
     p.add_argument("--inkc", type=str, default="0.05,0.035,0.03")
     p.add_argument("--grade", type=str, default="")      # look-dev: temp,tint,sat,lift replaces the era grade ("0" = none)
+    p.add_argument("--klamp", type=float, default=340.0)
+    p.add_argument("--r26", type=lambda s: [float(v) for v in s.split(",")], default=[10.0, 18.0, 28.0, 0.0])
+    p.add_argument("--ghost", type=int, default=1)   # kage shots: the room lamp behind the paper (W)
+    p.add_argument("--kturn", type=float, default=-70.0)   # kage shots: the daruma turns this far (deg) to watch the paper
+    p.add_argument("--kyaw", type=float, default=0.0)
+    p.add_argument("--kcam", type=str, default="0.45,0.22,1.14,-0.05,3.18,1.05,28,5.6,2.9")
+    p.add_argument("--kc", type=str, default="")          # kage shots: camera override
 a = k3d.args(extra)
 Wd.FIG_DEBUG[0] = a.figdbg
 if a.dadfab: S.DAD_FABRIC = a.dadfab
@@ -75,8 +82,9 @@ def paint_eye(N, which, age, era, t_touch, t_lift):
                     (N, e + d_in * 0.30, d_in)])
     if a.hand > 0: S.hand_shadow(b, e, side, t_touch, energy=a.hand)     # a person's hand, as a shadow on the doll
     tg = e + Vector((0, 0, 0.002))
-    S.camera(N, tg + Vector((0.02 * side, -0.17, 0.012)), tg, p1=tg + Vector((0.016 * side, -0.15, 0.010)), lens=90, fstop=4.0,
-             focus=S.face(dar), amp=0.0008)
+    fe = bpy.data.objects.new("eye_focus", None); fe.location = tg; bpy.context.scene.collection.objects.link(fe)   # focus on the eye being painted
+    S.camera(N, tg + Vector((0.02 * side, -0.17, 0.012)), tg, p1=tg + Vector((0.016 * side, -0.15, 0.010)), lens=90, fstop=8.0,
+             focus=fe, amp=0.0008)
     return P, L
 
 
@@ -393,6 +401,128 @@ def s14(N):
 
 
 
+def HOPS(src):
+    """the daruma hops with joy, a push toward the lift at each takai-takai of the lift (frames 114, 134, 158)."""
+    return [((f - src) / 24 - 0.2, (f - src) / 24 + 0.1, 12.0, 0.12) for f in (114, 134, 158) if f - src > 6]
+
+
+def kage_shot(N, scene, era="evening", lamp=None, color=(1.0, 0.70, 0.40), lamp_pos=(0.0, 4.75, 1.35), flicker=0.0,
+              dar_age="new", eye2=0.0, turn=0.0, turn_t=(2.5, 3.5), beads=False, cam=None, kw=None, src=0, dbeats=()):
+    """a scene of the family's shadow theatre on the paper door, the daruma on the getabako in front."""
+    P, L = S.setup(a, N + src, era, sky=0.03)
+    for nm in ("porch", "dusk", "house", "house2", "moon", "sky", "sun"):
+        if nm in L: L[nm].data.energy *= 0.15
+    if "ceiling" in L: L["ceiling"].data.energy *= 0.35
+    st = Wd.kage_stage(lamp=lamp or a.klamp, color=color, lamp_pos=lamp_pos)
+    if flicker > 0:          # a candle: the lamp breathes
+        import random; rnd = random.Random(7); e0 = st["lamp"].data.energy
+        for f in range(1, N + src + 1, 2):
+            st["lamp"].data.energy = e0 * (1 + flicker * (0.6 * math.sin(f * 0.31) + 0.4 * (rnd.random() - 0.5)))
+            st["lamp"].data.keyframe_insert("energy", frame=f)
+    bpy.context.scene.render.use_motion_blur = False
+    import kage as K, kage_scenes as KS
+    A = getattr(KS, scene)(**(kw or {}))
+    for i, (nm, ac) in enumerate(A.items()):
+        rig = K.build(ac["parts"], nm, (ac["origin"][0], 3.32 + 0.02 * i, st["floor"] + ac["origin"][1]), face=ac["face"], scale=ac["scale"],
+                      fade=[(f - src, v) for f, v in ac["fade"]] if ac.get("fade") else None)
+        K.perform(rig, [(f - src, p, r, e) for f, p, r, e in ac["keys"]], 1, N, step=2, shut=[(a0 - src, b0 - src) for a0, b0 in ac.get("shut", ())])
+    dar = S.daruma(dar_age, eye2=eye2) if dar_age == "old" else S.daruma("new")
+    if turn or dbeats: S.perform(dar, N, beats=list(dbeats), turns=[(turn_t[0], turn_t[1], turn)] if turn else [], yaw=a.kyaw)
+    else: S.at_rest(dar, yaw=a.kyaw)
+    key = k3d.light("dar_key", (0.25, 0.35, 1.45), (0.66, 0.80, 1.02), 10.0, kind="AREA", size=(0.25, 0.25), color=(1.0, 0.62, 0.36))
+    k3d.link_light(key, [dar])
+    c = [float(v) for v in (cam or a.kcam).split(",")]
+    S.camera(N, tuple(c[:3]), tuple(c[3:6]), p1=(c[0] - 0.02, c[1] + 0.06, c[2]), lens=c[6], fstop=c[7], focus=c[8])
+    return A
+
+
+@shot("00k", 144)
+def s00k(N):
+    """The first morning: on the paper door, the father kneels at the low table with the new daruma and paints its first
+    eye; the boy kneels beside him, leans in, and throws up his arms."""
+    kage_shot(N, "morning", era="morning", lamp=420.0, color=(1.0, 0.93, 0.82), lamp_pos=(0.6, 5.0, 1.9), cam=a.kc or "-0.15,0.80,0.80,-0.30,3.18,0.62,45,5.6,2.4")
+
+
+@shot("10k1", 96)
+def s10k1(N):
+    """The ritual, a year on: 7:10, the boy (bigger) runs into his father's arms and is swung round by the arms, legs flying."""
+    kage_shot(N, "lift", kw=dict(boy_h=1.16, boy_hat=False, style="swing"), src=56, turn=-70.0, turn_t=(0.0, 0.05), dbeats=HOPS(56))
+
+
+@shot("10k2", 96)
+def s10k2(N):
+    """The ritual, the first school year: the boy with his randoseru is almost too big; his father, knees bent, gets him only chest-high, wobbles, sets him down and puts a hand on his head; the boy laughs."""
+    import kage as K
+    kage_shot(N, "lift", kw=dict(boy_h=1.28, kid_fn=lambda: K.child(1.28, hat=False, bag=True), style="strain"), src=56, turn=-70.0, turn_t=(0.0, 0.05), dbeats=HOPS(56))
+
+
+@shot("11w", 72)
+def s11w(N):
+    """7:10. The door stays shut. On the paper the boy kneels facing the hall, waiting; the evening goes; his head drops
+    and he falls asleep where he waited."""
+    # the daruma waits with him: it turns to him (the whole wait, 216 frames, is cut as 11w wide / 11c close / 11s wide)
+    kage_shot(N, "wait", lamp=240.0, cam=a.kc or "0.45,0.22,1.12,0.0,3.18,0.85,28,5.6,2.9", turn=-70.0, turn_t=(0.4, 1.6))
+
+
+@shot("11c", 96)
+def s11c(N):
+    """the wait, close: the boy's head drops, he jerks awake, keeps waiting."""
+    kage_shot(N, "wait", lamp=240.0, src=72, cam=a.kc or "0.10,1.60,0.70,-0.20,3.18,0.56,40,4.0,1.62")
+
+
+@shot("11s", 60)
+def s11s(N):
+    """the wait, wide again: he is asleep where he waited; the daruma leans toward him and stays leaning."""
+    kage_shot(N, "wait", lamp=240.0, src=156, cam=a.kc or "0.45,0.22,1.12,0.0,3.18,0.85,28,5.6,2.9", turn=-70.0, turn_t=(0.0, 0.05),
+              dbeats=[(0.6, 2.6, 8.0, 0.5)])
+
+
+@shot("12k", 168)
+def s12k(N):
+    """The night of the funeral: by candlelight, the mother and the boy kneel before the family altar; he sobs, his
+    shoulders shaking; she reaches out to him and draws him in; he leans back into her."""
+    kage_shot(N, "funeral", era="night", lamp=175.0, color=(1.0, 0.58, 0.26), lamp_pos=(-0.2, 4.5, 0.75), flicker=0.18, cam=a.kc or "-0.02,1.55,0.72,-0.16,3.18,0.56,40,4.0,1.66")
+
+
+@shot("16g", 288)
+def s16g(N):
+    """The years: at 7:10 the boy kneels at the altar, hands together, and bows; each visit fades into the next, the boy
+    a schoolboy, a high-school boy in his gakuran, a young man in a suit."""
+    kage_shot(N, "growth", lamp=250.0, color=(1.0, 0.66, 0.34), lamp_pos=(-0.2, 4.6, 1.0), flicker=0.08, cam=a.kc or "-0.05,0.95,0.80,-0.10,3.18,0.62,40,5.6,2.25")
+
+
+@shot("25k", 216)
+def s25k(N):
+    """Years later, 7:10: the son's shadow comes in, crouches, opens his arms; his small child runs in and he lifts the child
+    high, as his father lifted him, then onto his shoulders, and carries the child off. In front, the old daruma turns to watch."""
+    import kage as K
+    kage_shot(N, "lift", kw=dict(kid_fn=lambda: K.toddler(0.88), boy_h=0.88, father_fn=K.son, style="shoulders"), dar_age="old", turn=-70.0, turn_t=(60 / 24, 84 / 24), dbeats=HOPS(0))
+
+
+@shot("08k", 216)
+def s08k(N):
+    """7:10, the father home: on the paper door of the room his shadow comes in, crouches and opens his arms; the boy's
+    shadow runs in and leaps; he lifts him high (takai-takai), twice, and carries him off in a hug. In front, the
+    daruma on the getabako turns to watch them."""
+    P, L = S.setup(a, N, "evening", sky=0.03)
+    for nm in ("porch", "dusk", "house", "house2"):
+        if nm in L: L[nm].data.energy *= 0.15
+    if "ceiling" in L: L["ceiling"].data.energy *= 0.35
+    st = Wd.kage_stage(lamp=a.klamp)
+    bpy.context.scene.render.use_motion_blur = False
+    import kage as K, kage_scenes as KS
+    A = KS.lift(N)
+    for nm, ac in A.items():
+        rig = K.build(ac["parts"], nm, (ac["origin"][0], 3.32 + (0.02 if nm == "boy" else 0.0), st["floor"] + ac["origin"][1]), face=ac["face"], scale=ac["scale"])
+        K.perform(rig, ac["keys"], 1, N, step=2, shut=ac.get("shut", ()))
+    dar = S.daruma("new")
+    S.perform(dar, N, beats=HOPS(0), turns=[(60 / 24, 84 / 24, a.kturn)], yaw=a.kyaw)
+    key = k3d.light("dar_key", (0.25, 0.35, 1.45), (0.66, 0.80, 1.02), 10.0, kind="AREA", size=(0.25, 0.25), color=(1.0, 0.62, 0.36))
+    k3d.link_light(key, [dar])
+    c = [float(v) for v in a.kcam.split(",")]
+    S.camera(N, tuple(c[:3]), tuple(c[3:6]), p1=(c[0] - 0.02, c[1] + 0.06, c[2]), lens=c[6], fstop=c[7], focus=c[8])
+
+
 def follow_cam(N, simname, pos, lens=28, fstop=4.0, lag=0.18, lead=(0, 0, 0.02), drift=0.04, still_to=None, focus_obj=None):
     """an operator's camera on a fall: fixed spot, pans after the doll with a lag (it reads the baked sim), leans a few
     cm toward it. still_to: frame target to ease the final framing to (the doll at rest)."""
@@ -687,6 +817,45 @@ def s26(N):
     top = Wd.CAB_TOP
     P, L, dar = fall_scene(N, "s26", "evening", 14.0, bag_push((0.80, 0.30, 1.30), (0.80, 0.80, top + 0.02), (0.60, 0.80, top + 0.02), 14, 24, size=(0.12, 0.16, 0.12), color=(0.62, 0.40, 0.02)),
                            ("follow", (0.0, 0.25, 0.45), 32, 0.05), age="old", door=1.0, slip_dust=0.6)
+    if a.ghost:       # it goes by itself: the push is not seen
+        bg = bpy.data.objects.get("bag")
+        if bg:
+            for o in [bg] + list(bg.children_recursive): o.visible_camera = False; o.visible_shadow = False; o.visible_glossy = False; o.visible_diffuse = False
+
+
+def react(N, era, age, beats, turns=(), yaw=0.0, eye2=0.0, lens=50):
+    """the daruma, close, from the side where its lean reads: its own acting beat."""
+    P, L = S.setup(a, N, era, sky=0.05, vol=0.02)
+    if era == "evening": L["house"].data.energy = 28.0
+    S.slippers(dad="step" if age == "new" else "kept", dust=0.0 if age == "new" else 0.6)
+    dar = S.daruma(age, eye2=eye2) if age == "old" else S.daruma("new")
+    S.perform(dar, N, beats=list(beats), turns=list(turns), yaw=yaw)
+    key = k3d.light("dar_key", (0.32, 0.40, 1.45), (0.66, 0.80, 1.02), 9.0, kind="AREA", size=(0.3, 0.3), color=(1.0, 0.66, 0.40))
+    k3d.link_light(key, [dar])
+    S.camera(N, (0.28, 0.52, 1.05), (0.66, 0.80, 1.00), p1=(0.30, 0.55, 1.045), lens=lens, fstop=2.8, focus=S.face(dar))
+
+
+@shot("08r", 60)
+def s08r(N):
+    """7:10, the father home: the daruma hops where it stands, three times, as the boy goes up and up."""
+    react(N, "evening", "new", [(0.25, 0.55, 22.0, 0.1), (0.95, 1.25, 22.0, 0.1), (1.65, 1.95, 24.0, 0.1)])
+
+
+@shot("07r", 72)
+def s07r(N):
+    """the evening nobody comes: the daruma leans toward the dark door as far as it can, and holds there, trembling."""
+    react(N, "evening", "new", [(0.3, 2.9, 24.0, 0.6)])
+
+
+@shot("26r", 72)
+def s26r(N):
+    """Years later, 7:10, the son home: the old daruma rocks, harder and harder, toward the edge of the getabako."""
+    P, L = S.setup(a, N, "evening", sky=0.05, vol=0.02)
+    L["house"].data.energy = 28.0
+    S.slippers(dad="kept", dust=0.6)
+    dar = S.daruma("old", eye2=0.0)
+    S.perform(dar, N, beats=[(0.15, 0.55, a.r26[0], 0.18), (0.75, 1.20, a.r26[1], 0.18), (1.40, 2.0, a.r26[2], 0.2)], yaw=a.r26[3])
+    S.camera(N, (0.47, 0.16, 1.00), (0.66, 0.80, 1.01), p1=(0.49, 0.24, 1.003), lens=45, fstop=2.8, focus=S.face(dar))
 
 
 @shot("28", 192)

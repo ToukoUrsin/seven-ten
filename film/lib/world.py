@@ -1401,3 +1401,49 @@ def dust_motes(n=120, box_lo=(-0.6, 0.0, 0.2), box_hi=(0.9, 1.1, 1.6), frames=(1
         out.append(o)
     src.location = (9, 9, -9)
     return out
+
+
+def kage_stage(lamp=260.0, color=(1.0, 0.70, 0.40), lamp_pos=(0.0, 4.75, 1.35), radius=0.025):
+    """the back of the hall as one wide shoji (two paper panels, sparse kumiko) lit from the room behind by one bare
+    lamp: the family's shadow theatre. Puppets (lib/kage.py) stand between the lamp and the paper. Returns
+    {"lamp": light, "floor": z of the stage floor (the bottom rail), "plane": y of the paper}."""
+    for o in [o for o in bpy.data.objects if o.name.startswith("bdoor") or o.name in ("wall_back",)]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    Z0, Z1, BY = STEP_Z, STEP_Z + 1.86, 3.18
+    wood = bpy.data.materials["door_wood_v"]; woodh = bpy.data.materials["door_wood_h"]; wall = bpy.data.materials["plaster"]
+    box("shoji_top_wall", (-1.0, 3.2, Z1 + 0.04), (1.0, 3.3, 2.45), wall)
+    m, nt = mat("washi_lit"); out = node(nt, "ShaderNodeOutputMaterial")
+    df = node(nt, "ShaderNodeBsdfDiffuse"); df.inputs["Color"].default_value = (0.80, 0.74, 0.62, 1)
+    tr = node(nt, "ShaderNodeBsdfTranslucent"); tr.inputs["Color"].default_value = (0.98, 0.86, 0.66, 1)
+    mx = node(nt, "ShaderNodeMixShader"); mx.inputs[0].default_value = 0.6
+    link(nt, df.outputs[0], mx.inputs[1]); link(nt, tr.outputs[0], mx.inputs[2]); link(nt, mx.outputs[0], out.inputs[0])
+    # the paper itself: cloudy pulp and long kozo fibres, seen when the lamp is behind it
+    tc = node(nt, "ShaderNodeTexCoord")
+    n1 = node(nt, "ShaderNodeTexNoise"); n1.inputs["Scale"].default_value = 9.0; n1.inputs["Detail"].default_value = 8.0; n1.inputs["Roughness"].default_value = 0.62
+    n2 = node(nt, "ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 60.0; n2.inputs["Detail"].default_value = 4.0; n2.inputs["Distortion"].default_value = 6.0
+    link(nt, tc.outputs["Object"], n1.inputs["Vector"]); link(nt, tc.outputs["Object"], n2.inputs["Vector"])
+    r1 = node(nt, "ShaderNodeValToRGB"); r1.color_ramp.elements[0].position = 0.3; r1.color_ramp.elements[0].color = (0.80, 0.80, 0.80, 1); r1.color_ramp.elements[1].position = 0.7; r1.color_ramp.elements[1].color = (1.08, 1.08, 1.08, 1)
+    r2 = node(nt, "ShaderNodeValToRGB"); r2.color_ramp.elements[0].position = 0.46; r2.color_ramp.elements[0].color = (1.0, 1.0, 1.0, 1); r2.color_ramp.elements[1].position = 0.54; r2.color_ramp.elements[1].color = (0.82, 0.80, 0.76, 1)
+    link(nt, n1.outputs["Fac"], r1.inputs["Fac"]); link(nt, n2.outputs["Fac"], r2.inputs["Fac"])
+    m1 = node(nt, "ShaderNodeMixRGB"); m1.blend_type = "MULTIPLY"; m1.inputs[0].default_value = 1.0; m1.inputs[1].default_value = (0.98, 0.86, 0.66, 1)
+    link(nt, r1.outputs["Color"], m1.inputs[2])
+    m2 = node(nt, "ShaderNodeMixRGB"); m2.blend_type = "MULTIPLY"; m2.inputs[0].default_value = 1.0
+    link(nt, m1.outputs[0], m2.inputs[1]); link(nt, r2.outputs["Color"], m2.inputs[2]); link(nt, m2.outputs[0], tr.inputs["Color"])
+    xs = [-0.88, 0.0, 0.88]
+    for i in range(2):
+        x0, x1 = xs[i], xs[i + 1]; yo = BY + (0.0 if i % 2 == 0 else 0.03)
+        box("sj%d_l" % i, (x0, yo, Z0), (x0 + 0.03, yo + 0.03, Z1), wood, 0.001); box("sj%d_r" % i, (x1 - 0.03, yo, Z0), (x1, yo + 0.03, Z1), wood, 0.001)
+        box("sj%d_b" % i, (x0, yo, Z0), (x1, yo + 0.03, Z0 + 0.10), woodh, 0.001); box("sj%d_t" % i, (x0, yo, Z1 - 0.035), (x1, yo + 0.03, Z1), woodh, 0.001)
+        box("sj%d_p" % i, (x0 + 0.03, yo + 0.024, Z0 + 0.10), (x1 - 0.03, yo + 0.026, Z1 - 0.035), m)
+        for k in (1, 2, 3):
+            zz = Z0 + 0.10 + (Z1 - 0.135 - Z0) * k / 4
+            box("sj%d_h%d" % (i, k), (x0 + 0.03, yo + 0.006, zz - 0.004), (x1 - 0.03, yo + 0.022, zz + 0.004), woodh)
+        xx = (x0 + x1) / 2
+        box("sj%d_v" % i, (xx - 0.004, yo + 0.006, Z0 + 0.10), (xx + 0.004, yo + 0.022, Z1 - 0.035), wood)
+    dark = simple("room_dark", (0.05, 0.045, 0.04), rough=0.9)
+    box("room_floor", (-1.0, 3.25, Z0 - 0.03), (1.0, 5.2, Z0 - 0.0005), dark)
+    box("room_back", (-1.0, 5.2, 0.0), (1.0, 5.3, 2.45), dark)
+    box("room_L", (-1.1, 3.25, 0.0), (-1.0, 5.3, 2.45), dark); box("room_R", (1.0, 3.25, 0.0), (1.1, 5.3, 2.45), dark)
+    box("room_ceil", (-1.1, 3.25, 2.40), (1.1, 5.3, 2.50), dark)
+    L = point("room_lamp", lamp_pos, lamp, radius=radius, color=color)
+    return {"lamp": L, "floor": Z0 + 0.10, "plane": BY}
