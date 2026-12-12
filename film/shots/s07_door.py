@@ -1,5 +1,5 @@
 """s07_door.py: shot 7 of "7:10". 7:10 in the evening. A tall shadow grows on the frosted glass of the front door
-(the porch lamp behind him); the door slides; amber light floods the tile and his long shadow falls across the genkan
+(the porch lamp behind him) and the daruma turns from us to the door; the door slides; amber light floods the tile and his long shadow falls across the genkan
 and over the daruma; the cabinet takes the jolt of the door and the daruma rocks (okiagari, computed).
 People are never seen: an invisible body throws the shadow.
 
@@ -26,7 +26,8 @@ def extra(p):
     p.add_argument("--aimA", type=float, default=0.0, help="A: shift the aim left (m) so the doll leaves the frame edge")
     p.add_argument("--cabglow", type=float, default=0.0, help="A: kitchen spill on the cabinet top (W)")
     p.add_argument("--fill", type=float, default=0.0, help="A: warm kitchen spill on the daruma's near cheek (W)")
-    p.add_argument("--lean", type=float, default=10.0)   # act 3: how far it leans toward the door (deg)
+    p.add_argument("--lean", type=float, default=10.0)   # how far it leans toward the door once it has turned (deg)
+    p.add_argument("--turn", type=float, default=0.0)    # deg it turns from --yaw toward the door as the shadow comes (0 = it does not act)
     p.add_argument("--act", type=int, default=1, help="1 = shot 7 (the father comes home) | 3 = shot 24 (years later, the son comes home)")
 a = k3d.args(extra)
 N = 144; FPS = 24
@@ -65,10 +66,10 @@ else:   # years later: the father's slippers kept at the back of the step; the s
 D = okiagari.Daruma(R=DG.R_ROCK, d=DG.R_ROCK - (DG.R - DG.D_COM))
 dar = Wd.daruma(eye1=1.0, eye2=0.0, fade=0.0, wear=0.05) if a.act == 1 else Wd.daruma(eye1=1.0, eye2=0.0, fade=0.30, wear=0.15, chip=1.0)
 DOOR0, DOOR1 = 58, 82                                   # door slides open
-if a.act == 3:     # years later: as his shadow grows on the glass it leans toward the door and holds, then the door's jolt
+if a.turn:         # it looks at us, then as the shadow grows on the glass it turns to the door and leans toward it; the door's jolt
     import shot as S
-    S.perform(dar, N, beats=[(0.9, (DOOR1 - 4) / FPS, a.lean, 0.6)], kicks=[((DOOR1 - 1) / FPS, -1.6), ((DOOR1 + 30) / FPS, 0.5)],
-              base=Wd.DARUMA_HOME, yaw=a.yaw)
+    S.perform(dar, N, beats=[((DOOR0 + 6) / FPS, (DOOR1 - 4) / FPS, a.lean, 0.6)], turns=[((DOOR0 - 26) / FPS, (DOOR0 + 2) / FPS, a.turn)],
+              kicks=[((DOOR1 - 1) / FPS, -1.6), ((DOOR1 + 30) / FPS, 0.5)], base=Wd.DARUMA_HOME, yaw=a.yaw)
 else:
     track = D.simulate(0.0, 0.0, (N - 1) / FPS, fps=FPS, kicks=[((DOOR1 - 1) / FPS, 1.6), ((DOOR1 + 30) / FPS, -0.5)])
     poses = okiagari.pose(D, track, phi0=math.pi / 2, yaw_rate=0.0, yaw_amp=0.05, base=(0.0, 0.0))

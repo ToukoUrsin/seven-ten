@@ -445,10 +445,10 @@ def fall_scene(N, name, era, kid_size, push, cam, age="years", bake=False, door=
     return P, L, dar
 
 
-def bag_push(start, land, end, f_land, f_end, size=(0.30, 0.22, 0.11), back=None):
+def bag_push(start, land, end, f_land, f_end, size=(0.30, 0.22, 0.11), back=None, color=(0.20, 0.025, 0.02)):
     """a bag thrown in an arc lands at land (frame f_land) and slides to end (f_end); back: (pos, frame) it rebounds to."""
     def push(sim):
-        bag = S.schoolbag("bag", size=size)
+        bag = S.schoolbag("bag", size=size, color=color)
         bag.location = start; bag.keyframe_insert("location", frame=1); sim.pusher(bag)
         for f in range(1, f_end + 1):
             if f <= f_land:
@@ -682,9 +682,10 @@ def s25(N):
 
 @shot("26", 96)
 def s26(N):
-    """A small bag swings and knocks the old daruma off the getabako: it falls and rolls on the tile."""
+    """The child's small yellow school bag is swung onto the getabako and knocks the old daruma off: it falls and rolls on the
+    tile."""
     top = Wd.CAB_TOP
-    P, L, dar = fall_scene(N, "s26", "evening", 14.0, bag_push((0.80, 0.30, 1.30), (0.80, 0.80, top + 0.02), (0.60, 0.80, top + 0.02), 14, 24, size=(0.12, 0.16, 0.12)),
+    P, L, dar = fall_scene(N, "s26", "evening", 14.0, bag_push((0.80, 0.30, 1.30), (0.80, 0.80, top + 0.02), (0.60, 0.80, top + 0.02), 14, 24, size=(0.12, 0.16, 0.12), color=(0.62, 0.40, 0.02)),
                            ("follow", (0.0, 0.25, 0.45), 32, 0.05), age="old", door=1.0, slip_dust=0.6)
 
 

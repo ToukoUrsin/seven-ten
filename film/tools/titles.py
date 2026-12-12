@@ -62,8 +62,11 @@ def credits(src, out, first):
         im = Image.open(f).convert("RGB"); W, H = im.size
         k = min(len(CARDS) - 1, int(i / per)); j = i - int(k * per)
         a = ramp(j, int(per), max(2, int(per * 0.18)))
-        lay = text_layer((W, H), CARDS[k], int(H * 0.040), 0.80).point(lambda v: int(v * a))
-        sh = lay.filter(ImageFilter.GaussianBlur(H * 0.006)).point(lambda v: int(v * 0.8))
+        lay = text_layer((W, H), CARDS[k], int(H * 0.048), 0.80).point(lambda v: int(v * a))
+        yy = np.linspace(0, 1, H)[:, None, None]                    # a soft dark band under the text so it reads on any ground
+        band = 1.0 - 0.55 * a * np.clip((yy - 0.62) / 0.12, 0, 1)
+        im = Image.fromarray((np.asarray(im, np.float32) * band).clip(0, 255).astype(np.uint8))
+        sh = lay.filter(ImageFilter.GaussianBlur(H * 0.008)).point(lambda v: int(min(255, v * 1.2)))
         im = Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), im, sh)
         im = Image.composite(Image.new("RGB", (W, H), (236, 226, 208)), im, lay)
         im.save(out / f.name)  # input frames already carry their film frame numbers

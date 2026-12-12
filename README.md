@@ -1,6 +1,6 @@
 # 7:10
 
-Source code of **7:10**, a short animated film without dialogue (3 min 22 s). A small daruma doll stands on the
+Source code of **7:10**, a short animated film without dialogue (3 min 21 s). A small daruma doll stands on the
 shoe cabinet of a Japanese genkan (entryway). The family's shoes come and go below it, it gets knocked off and set back
 up again, and the clock on the wall reads 7:10.
 

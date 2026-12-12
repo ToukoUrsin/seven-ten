@@ -20,7 +20,7 @@ OTHER = {
     "07": module_doc("s07_door.py"),
     "19": module_doc("s19_beam.py"),
     "20": "Aftershock: in the flashlight beam the daruma, pinned on its side, rocks itself free and rises.",
-    "24": "Years later, 7:10: the shadow on the frosted glass again, the door slides open; this time it is the son coming home.",
+    "24": "Years later, 7:10: the shadow on the frosted glass again and the daruma turns to the door; the door slides open; this time it is the son coming home.",
     "24c": doc.get("06", "") + " (years later)",
     "27": module_doc("s27_base.py"),
 }

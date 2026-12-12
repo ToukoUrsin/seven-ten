@@ -562,7 +562,7 @@ def grade(temp=6500.0, tint=0.0, sat=1.0, lift=0.0):
 
 # the eras by colour (one sepia grade for every era hid the time jumps): warm childhood, grey grief,
 # plain daylight school years, blue quake night, clean present, and the warm 7:10 again when the wish comes true
-ERA = {"memory": (7400, 0, 1.08, 0.0), "grief": (5800, 0, 1.0, 0.0), "school": (6900, 0, 1.0, 0.2), "quake": (5800, 0, 1.0, 0.6),
+ERA = {"memory": (7400, 0, 1.08, 0.0), "grief": (5800, 0, 1.0, 0.0), "school": (7800, 0, 1.0, 0.25), "quake": (5800, 0, 1.0, 0.6),
        "now": (6100, 0, 1.0, 0.35), "home": (7400, 0, 1.08, 0.2), "dawn": (6800, 0, 1.0, 0.2)}
 SHOT_ERA = {**{s: "memory" for s in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10a", "10b", "10c")},
             **{s: "grief" for s in ("11", "12n", "12m", "12p", "13", "14")},

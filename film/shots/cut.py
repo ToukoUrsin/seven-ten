@@ -30,7 +30,7 @@ for sid, (it, fr) in groups.items():
     tmp = out / ("_tmp_%s" % sid); tmp.mkdir(exist_ok=True)
     t0 = time.time()
     cmd = [bpy.app.binary_path, "-b", "-noaudio", "--factory-startup", "--python-exit-code", "3", "-P", str(HERE / it["scene"]), "--",
-           "--frames", ",".join(str(l) for _, l in fr), "--out", str(tmp), "--pct", str(a.pct), "--spp", str(a.spp), "--res", "%dx%d" % a.res,
+           "--frames", ",".join(str(l) for _, l in fr), "--out", str(tmp), "--pct", str(a.pct), "--spp", str(int(round(a.spp * it.get("sppx", 1)))), "--res", "%dx%d" % a.res,
            "--threads", str(a.threads), "--device", a.device or "CPU"] + it.get("extra", "").split()
     r = subprocess.run(cmd, capture_output=True, text=True)
     bad = []
