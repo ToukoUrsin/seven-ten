@@ -31,8 +31,6 @@ def text_layer(size, lines, px, y_frac):
 def title(out, n, res, first):
     W, H = (int(v) for v in res.split("x")); out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     lay = text_layer((W, H), ["7:10"], int(H * 0.11), 0.47)
-    sub = text_layer((W, H), ["a short film"], int(H * 0.035), 0.62)
-    lay = Image.fromarray(np.maximum(np.asarray(lay), np.asarray(sub)))
     for i in range(n):
         a = ramp(i, n, 18) ** 1.5
         im = Image.new("RGB", (W, H), (3, 3, 3))

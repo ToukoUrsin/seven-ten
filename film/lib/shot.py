@@ -421,6 +421,44 @@ def crayon(name="crayon", color=(0.70, 0.05, 0.04)):
     return root
 
 
+
+def hand_shadow(brush, eye, side, f_touch, energy=6.0, off=(-0.020, -0.004, -0.014), name="hand"):
+    """the hand that holds the brush, seen only as its shadow on the doll: a cut-out card (tools/gen_sil.py, invisible to
+    the camera) carried by the brush, and a small warm lamp beyond it that throws the hand onto the face beside the eye."""
+    import json
+    b = json.loads((Wd.TEX / "sil.json").read_text())["hand"]
+    sc = bpy.context.scene; sc.frame_set(f_touch)
+    M = brush.matrix_world.copy()
+    face = Vector(eye) + Vector((off[0] * side, off[1], off[2]))
+    A = M @ Vector((0.0, 0.0, 0.15))                                # the grip, on the handle
+    lamp = face + (A - face) * 3.2
+    w = M.inverted().to_3x3() @ (lamp - A)                          # the card faces the lamp: spin it about the handle
+    phi = math.atan2(-w.x, w.y)
+    piv = bpy.data.objects.new(name + "_piv", None); sc.collection.objects.link(piv); piv.parent = brush
+    piv.rotation_euler = (0.0, 0.0, phi)
+    if (M.to_3x3() @ Vector((math.cos(phi), math.sin(phi), 0.0))).z < 0:    # the forearm rises away from the doll
+        piv.rotation_euler = (0.0, 0.0, phi + math.pi)
+    me = bpy.data.meshes.new("sil_" + name)
+    me.from_pydata([(b["x0"], 0, b["z0"]), (b["x1"], 0, b["z0"]), (b["x1"], 0, b["z1"]), (b["x0"], 0, b["z1"])], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new()
+    for li, (u, v) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[li].uv = (u, v)
+    o = bpy.data.objects.new(me.name, me); sc.collection.objects.link(o); o.parent = piv
+    m = bpy.data.materials.new(me.name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial"); mix = nt.nodes.new("ShaderNodeMixShader")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); df = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    df.inputs["Color"].default_value = (0.02, 0.02, 0.02, 1.0)
+    tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(str(Wd.TEX / ("sil_%s.png" % name)))
+    tx.image.colorspace_settings.name = "Non-Color"; tx.extension = "CLIP"
+    nt.links.new(tx.outputs["Color"], mix.inputs["Fac"]); nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(df.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    o.data.materials.append(m); o.visible_camera = False; o.visible_glossy = False
+    ld = bpy.data.lights.new(name + "_lamp", "SPOT"); ld.energy = energy; ld.color = (1.0, 0.80, 0.58)
+    ld.shadow_soft_size = 0.006; ld.spot_size = math.radians(50); ld.spot_blend = 0.6
+    lo = bpy.data.objects.new(name + "_lamp", ld); sc.collection.objects.link(lo); lo.location = lamp
+    lo.rotation_euler = (face - lamp).to_track_quat("-Z", "Y").to_euler()
+    return o, lo
+
+
 def tool_path(o, keys, easing="inout"):
     """keys: [(frame, tip position, direction the body points)]."""
     f0, f1 = keys[0][0], keys[-1][0]

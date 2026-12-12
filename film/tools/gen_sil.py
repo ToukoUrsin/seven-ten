@@ -76,7 +76,24 @@ def person(tag, k=1.0, hk=1.0, bow=0.35, bun=False, girl=False, arm_sep=False):
         m["farm"] = {"x0": -0.01 * k, "x1": 0.32 * k, "z0": 0.24 * k, "z1": 0.47 * k}; m["el"] = el
     return m
 
-meta = {"mother": person("mother", 1.0, 1.0, bow=0.42, bun=True, arm_sep=True), "boy": person("boy", 0.66, 1.28, bow=0.15)}
+def hand():
+    """a hand holding a calligraphy brush upright (shots 1 and 28; only its shadow is seen). Brush frame: the handle runs
+    along +z from the tip at z = 0, the hand and forearm reach out along +x."""
+    b = {"x0": -0.04, "x1": 0.22, "z0": 0.06, "z1": 0.48}
+    im, d, o = canvas(b["x0"], b["x1"], b["z0"], b["z1"])
+    cap(d, o, (0.07, 0.19), (0.17, 0.47), 0.027, 0.034)                     # forearm
+    ell(d, o, 0.060, 0.175, 0.030, 0.026, 0.9)                              # wrist
+    ell(d, o, 0.040, 0.140, 0.042, 0.036, 0.5)                              # back of the hand
+    for k, (z0, z1) in enumerate(((0.128, 0.112), (0.112, 0.097), (0.097, 0.084))):   # three fingers curled round the handle
+        cap(d, o, (0.045 - 0.004 * k, z0), (0.003, z1), 0.0095 - 0.0008 * k, 0.0085 - 0.0008 * k)
+    cap(d, o, (0.035, 0.155), (-0.010, 0.128), 0.010, 0.0085)               # index finger over the front of the handle
+    cap(d, o, (0.022, 0.168), (-0.014, 0.150), 0.011, 0.009)                # thumb
+    finish(im, blur=4).save(OUT / "sil_hand.png")
+    return b
+
+
+meta = {"mother": person("mother", 1.0, 1.0, bow=0.42, bun=True, arm_sep=True), "boy": person("boy", 0.66, 1.28, bow=0.15),
+        "hand": hand()}
 (OUT / "sil.json").write_text(json.dumps(meta, indent=1))
 if "--preview" in sys.argv:
     av = sys.argv[sys.argv.index("--preview") + 1:]; outp = av[0]; L = [float(v) for v in av[1:4]] + [0.0, 0.0, 0.0]; BX = L[2] or 0.40                   # the two on one sheet as the paper would show them: her at -0.22 facing +x, him at 0.07 facing -x

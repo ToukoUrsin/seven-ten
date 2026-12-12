@@ -35,6 +35,7 @@ def extra(p):
     p.add_argument("--navy", type=str, default="")
     p.add_argument("--ccam", type=str, default="0.86,1.38,0.25")      # shot 14c camera, x,y,height above the step
     p.add_argument("--ctg", type=str, default="0.64,1.64,0.015")      # shot 14c target
+    p.add_argument("--hand", type=float, default=0.0)   # shots 1 and 28: the lamp that throws the hand's shadow (W; 0 = none)
     p.add_argument("--lean30", type=float, default=18.0)  # shot 30: the old daruma leans toward the new one (deg)
     p.add_argument("--arma", type=str, default="-0.25,-0.45")   # shot 12p: the mother's shoulder,elbow raise (rad) with her hand on his head
     p.add_argument("--ink", type=float, default=0.0)     # look-dev: Freestyle ink line width in px at 100% (0 = off)
@@ -72,6 +73,7 @@ def paint_eye(N, which, age, era, t_touch, t_lift):
                     (t_touch + 14, e + Vector((0.002 * side, 0.002, -0.002)), d_in + Vector((0, 0, -0.1))),
                     (t_touch + 26, e + Vector((-0.002 * side, 0.002, 0.002)), d_in), (t_lift, e + d_in * 0.015, d_in),
                     (N, e + d_in * 0.30, d_in)])
+    if a.hand > 0: S.hand_shadow(b, e, side, t_touch, energy=a.hand)     # a person's hand, as a shadow on the doll
     tg = e + Vector((0, 0, 0.002))
     S.camera(N, tg + Vector((0.02 * side, -0.17, 0.012)), tg, p1=tg + Vector((0.016 * side, -0.15, 0.010)), lens=90, fstop=4.0,
              focus=S.face(dar), amp=0.0008)
@@ -240,7 +242,7 @@ def s10c(N):
 
 @shot("11", 144)
 def s11(N):
-    """7:10. The door stays shut. The daruma leans toward it, waits, strains a little further, and sinks back, rocking."""
+    """7:10. The door stays shut. The daruma leans toward it and waits."""
     P, L = S.setup(a, N, "evening", sky=0.05, vol=0.02)
     L["porch"].data.energy = 0.0; L["house"].data.energy = 14.0
     S.clock(P, N, 7, 10, 0)
@@ -277,11 +279,11 @@ def s12m(N):
     if a.shot == "12n": S.perform(dar, N, beats=[(0.6, 99.0, 15.0, 1.4)], yaw=-0.2)     # beside the beads it bows, slowly, and stays bowed
     else: S.at_rest(dar, yaw=-0.2)
     Pr.pumps_pair("mother", 23.5, (-0.08, 0.52, 0.0), -math.pi / 2)
-    Pr.leather_pair("boy_black", 19.0, (0.24, 0.56, 0.0), -math.pi / 2, color="black", wear=0.05)
+    Pr.sneaker_pair("boy_black", 19.0, (0.24, 0.56, 0.0), -math.pi / 2, stripe=None, base=(0.035, 0.035, 0.04), sole=(0.06, 0.06, 0.065), wear=0.05)   # a child's plain black sneakers: not the father's lace-ups
     g = np.random.default_rng(12)
     # juzu: a loop of dark wooden beads, one large bead and a purple silk tassel, lying where they were put down
     wood = Wd.simple("juzu_wood", (0.05, 0.025, 0.015), rough=0.3, coat=0.5)
-    silk = Wd.simple("juzu_silk", (0.24, 0.07, 0.30), rough=0.45, sheen=0.6)
+    silk = Wd.simple("juzu_silk", (0.035, 0.006, 0.05), rough=0.85, sheen=0.0)    # deep purple, not lilac
     cx, cy, cz = 0.53, 0.70, Wd.CAB_TOP
     for k in range(27):
         t = 2 * math.pi * k / 27; r = 0.0046
@@ -533,7 +535,7 @@ def s15f(N):
     S.slippers(dad="kept", dust=0.6)
     S.kid_shoes(23.0, loc=(-0.10, 0.60), kicked=True, mud=0.3, wear=0.4, name="kid23")          # the red stripe again, bigger
     dar = S.daruma("years", fade=0.18); S.at_rest(dar, yaw=0.1)
-    S.camera(N, (-0.45, 0.15, 0.22), (0.35, 1.45, 0.22), p1=(-0.42, 0.22, 0.21), lens=30, fstop=4.0, focus=0.55)
+    S.camera(N, (-0.45, 0.15, 0.24), (0.20, 1.40, 0.06), p1=(-0.42, 0.22, 0.23), lens=30, fstop=4.0, focus=0.55)    # the shoes whole in frame
 
 
 @shot("15g", 132)
@@ -755,7 +757,7 @@ a.exposure += EXPO.get(a.shot, 0.0)
 # draft 1 measured real motion (film-tells) in 28% of the film: near-static pushes read as a still. Every quiet shot now
 # also orbits its subject at a steady rate, so near and far move against each other (degrees over the shot, crane in m).
 ARC = {"04": (24,), "05": (-14, 0.10), "06": (40, 0.04), "08": (16,), "09": (-30,), "10a": (26,), "10b": (-16,), "10c": (16,),
-       "12": (22, 0.05), "13": (-40, 0.02), "14": (40, 0.06), "15a": (25,), "15b": (12, 0.15), "15c": (-24,),
+       "12": (22, 0.05), "13": (-18, 0.02), "14": (40, 0.06), "15a": (25,), "15b": (12, 0.15), "15c": (-24,),
        "15d": (30, 0.06), "15e": (-18,), "15f": (34, 0.05), "15g": (-35, 0.05), "15h": (40, 0.04), "16": (-12,), "17": (26, 0.08),
        "18": (25,), "22": (40, 0.04), "23a": (16,), "23b": (-16,), "23c": (16,), "25": (-16,), "28": (20,), "29a": (-16,),
        "29b": (32, 0.06), "32": (50, 0.06)}
